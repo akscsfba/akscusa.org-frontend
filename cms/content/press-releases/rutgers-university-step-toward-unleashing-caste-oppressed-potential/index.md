@@ -6,7 +6,7 @@ issuedBy:
   - "Ambedkar King Study Circle"
   - "Savera coalition"
 summary: "Rutgers commits to addressing caste in university policy, to training employment equity specialists, and to putting caste questions into regular campus surveys."
-contactEmail: "ec@akscusa.org"
+contactEmail: "akscsfba@gmail.com"
 topics:
   - "higher-education"
   - "workplace"

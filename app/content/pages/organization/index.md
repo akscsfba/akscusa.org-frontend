@@ -50,4 +50,4 @@ Caste discrimination, akin to race, gender, religion, and sexual orientation, un
 
 ## Become a member now!
 
-Want to hear more and join hands with us? Email [ec@akscusa.org](mailto:ec@akscusa.org?subject=AKSC%20membership).
+Want to hear more and join hands with us? Email [akscsfba@gmail.com](mailto:akscsfba@gmail.com?subject=AKSC%20membership).

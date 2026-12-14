@@ -5,7 +5,7 @@ dateline: "California"
 issuedBy:
   - "Ambedkar King Study Circle"
 summary: "AKSC condemns Pattimandram Raja and the Greater Atlanta Tamil Sangam after a Tamil woman's caste was scrutinised on the sidelines of a GATS event in Atlanta, Georgia."
-contactEmail: "ec@akscusa.org"
+contactEmail: "akscsfba@gmail.com"
 topics:
   - "caste-discrimination"
   - "religion-and-culture"

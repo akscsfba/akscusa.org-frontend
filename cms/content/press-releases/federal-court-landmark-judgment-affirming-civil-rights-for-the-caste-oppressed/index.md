@@ -6,7 +6,7 @@ issuedBy:
   - "Ambedkar King Study Circle"
   - "Savera coalition"
 summary: "The U.S. District Court for the Eastern District of California upheld the California Civil Rights Department's authority to act against caste oppression, and rejected the Hindu American Foundation's claim to speak for all Hindu Americans."
-contactEmail: "ec@akscusa.org"
+contactEmail: "akscsfba@gmail.com"
 topics:
   - "litigation"
   - "caste-discrimination"

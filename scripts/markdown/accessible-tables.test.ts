@@ -70,7 +70,7 @@ describe("accessible Markdown tables", () => {
 
 <tr><th scope="col">Region</th><th scope="col">Contact</th></tr>
 
-<tr><td>Bay Area</td><td><a href="mailto:ec@akscusa.org">Email AKSC</a></td></tr>
+<tr><td>Bay Area</td><td><a href="mailto:akscsfba@gmail.com">Email AKSC</a></td></tr>
 </table>
 `);
     const wrappers = elements(tree, "div");
@@ -80,7 +80,7 @@ describe("accessible Markdown tables", () => {
     );
     expect(elements(tree, "table")[0].properties.id).toBe("contacts");
     expect(elements(tree, "th")[0].properties.scope).toBe("col");
-    expect(code).toContain('href="mailto:ec@akscusa.org">Email AKSC</a>');
+    expect(code).toContain('href="mailto:akscsfba@gmail.com">Email AKSC</a>');
     expect(code).toContain("<td>Bay Area</td>");
   });
 
