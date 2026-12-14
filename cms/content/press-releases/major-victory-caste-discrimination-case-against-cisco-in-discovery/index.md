@@ -6,7 +6,7 @@ issuedBy:
   - "Ambedkar King Study Circle"
   - "Savera coalition"
 summary: "The California Civil Rights Department won access to Cisco's internal communications mentioning caste, a milestone in the discrimination lawsuit first filed in the summer of 2020."
-contactEmail: "ec@akscusa.org"
+contactEmail: "akscsfba@gmail.com"
 topics:
   - "litigation"
   - "workplace"

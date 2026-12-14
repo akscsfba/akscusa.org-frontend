@@ -6,7 +6,7 @@ issuedBy:
   - "Ambedkar King Study Circle"
   - "Savera coalition"
 summary: "A federal court rejected the argument that including caste in California State University's anti-discrimination policy violates religious practice, leaving the protection in place for students and staff."
-contactEmail: "ec@akscusa.org"
+contactEmail: "akscsfba@gmail.com"
 topics:
   - "litigation"
   - "higher-education"

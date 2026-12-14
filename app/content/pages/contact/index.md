@@ -7,8 +7,8 @@ intro: Write to us about the organisation’s work, or follow the channels below
 channels:
   - title: Best way to reach us
     description: For a quick response, please email us.
-    actionLabel: ec@akscusa.org
-    actionHref: mailto:ec@akscusa.org
+    actionLabel: akscsfba@gmail.com
+    actionHref: mailto:akscsfba@gmail.com
   - title: If you need confidential support
     description: The anti-caste helpline offers support, dialogue, and referrals for anyone facing caste-based discrimination or isolation in employment, housing, domestic, social, or community spaces. You may email rather than call if you prefer to remain anonymous.
     actionLabel: Go to the Anti-Caste Helpline
