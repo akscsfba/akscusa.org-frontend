@@ -34,7 +34,7 @@ export function programHeader(
     location,
     heroImage,
     registration,
-    registrationNote: registration?.note,
+    registrationNote: program.data.registrationNote,
     agendaHref: agenda && `#${agenda.slug}`,
   };
 }

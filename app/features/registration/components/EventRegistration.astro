@@ -6,6 +6,7 @@ import { formatPacificTime } from "~/lib/dates";
 import type { RegistrationForm } from "~/features/registration/presenters";
 import { registrationFields } from "~/features/registration/registration-fields";
 import RegistrationField from "./RegistrationField.astro";
+import FieldLabel from "./FieldLabel.astro";
 
 interface Props {
   form: RegistrationForm;
@@ -66,13 +67,6 @@ const Wrapper = Astro.props.embedded ? "div" : Container;
             >{formatPacificTime(new Date(closesAt))}</time
           >.
         </p>
-        <p class="text-sm text-ambedkar-800">
-          {
-            fields.every((field) => field.required)
-              ? "All fields are required."
-              : "All fields are required unless marked optional."
-          }
-        </p>
         <fieldset
           id="registration-answers"
           class="grid min-w-0 grid-cols-1 gap-5"
@@ -88,7 +82,7 @@ const Wrapper = Astro.props.embedded ? "div" : Container;
           email && (
             <div id="verification" hidden class="grid grid-cols-1 gap-2">
               <label for="registration-code" class="font-display font-semibold">
-                Email verification code
+                <FieldLabel text="Email verification code" required />
               </label>
               <p id="code-hint" class="text-ambedkar-800" />
               <div class="grid scroll-mt-20 grid-cols-1 gap-2">

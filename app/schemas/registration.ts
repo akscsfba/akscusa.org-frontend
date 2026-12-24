@@ -96,7 +96,6 @@ export const registrationSettings = z
     registrationUrl: optionalUrl,
     registrationClosesAt: optionalCmsField(readingDate),
     registrationTableSuffix: optionalCmsField(cmsSlug),
-    registrationNote: optionalCmsField(z.string()),
     registrationQuestions: optionalCmsField(registrationQuestions),
   })
   .refine(

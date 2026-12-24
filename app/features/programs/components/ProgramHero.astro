@@ -16,6 +16,7 @@ interface Props {
 }
 
 const { title, summary, header, image, flyer } = Astro.props;
+const [note, ...emphasis] = header.registrationNote?.split(/\r?\n/) ?? [];
 const imageClass =
   "absolute inset-0 size-full object-cover object-[68%_24%] mix-blend-multiply duotone-light";
 ---
@@ -53,11 +54,18 @@ const imageClass =
         location={header.location}
       />
       {
-        header.registrationNote && (
+        note && (
           <p data-registration-notice class="mt-5 font-medium">
-            {header.registrationNote}
+            {note}
           </p>
         )
+      }
+      {
+        emphasis.map((line) => (
+          <strong class="mt-2 block font-display text-lg leading-snug font-bold wrap-anywhere text-accent-800">
+            {line}
+          </strong>
+        ))
       }
       <div class="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
         {

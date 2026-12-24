@@ -154,6 +154,7 @@ export const programs = defineCollection({
     status: z.enum(programStatusIds),
     /** Time or range as published, retained separately from the calendar day. */
     schedule: optionalCmsField(z.string()),
+    registrationNote: optionalCmsField(z.string()),
     location: optionalCmsField(z.string()),
     /**
      * Every organisation that convened the program, as its flyer credits them.
