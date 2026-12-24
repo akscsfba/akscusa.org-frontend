@@ -11,11 +11,13 @@ import { registrationFiles } from "./csv.ts";
 let db;
 let delivered;
 let confirmations;
+let closesAt;
 const origin = "https://example.org";
 const program = "workshop";
 const siteverify = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 beforeEach(() => {
+  closesAt = Date.now() + 60_000;
   db = new DatabaseSync(":memory:");
   db.exec(
     readFileSync(
@@ -126,7 +128,7 @@ async function submit(fields, overrides = {}) {
                 ["9:30 AM", "Introduction"],
                 ["10:00 AM", "Discussion", "Presenters: A & B"],
               ],
-              closesAt: Date.now() + 60000,
+              closesAt,
               questions: [
                 {
                   type: "text",
@@ -142,7 +144,7 @@ async function submit(fields, overrides = {}) {
               path: "/programs/annual-meeting/",
               eventTitle: "Annual meeting",
               date: "January 24, 2027",
-              closesAt: Date.now() + 60000,
+              closesAt,
               questions: [
                 {
                   type: "text",
@@ -156,7 +158,7 @@ async function submit(fields, overrides = {}) {
             },
             walk: {
               path: "/programs/walk/",
-              closesAt: Date.now() + 60000,
+              closesAt,
               questions: [
                 {
                   type: "text",
@@ -190,6 +192,37 @@ async function submit(fields, overrides = {}) {
 async function post(fields, overrides) {
   return (await submit(fields, overrides)).status;
 }
+
+it("rejects sends, verification and direct registrations from the published deadline onward", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(closesAt - 1);
+  try {
+    expect(await post({ action: "send" })).toBe(202);
+    clock.mockReturnValue(closesAt);
+    expect(await post({ action: "verify", code: delivered[0] })).toBe(410);
+    expect(await post({ action: "send" })).toBe(410);
+    clock.mockReturnValue(closesAt + 1);
+    expect(
+      await post({
+        action: "register",
+        program: "walk",
+        requestId: crypto.randomUUID(),
+        question_email: "",
+        question_member_id: "AKSC-42",
+        question_route: "Short",
+      }),
+    ).toBe(410);
+    expect(
+      db
+        .prepare(
+          "SELECT name FROM sqlite_schema WHERE name GLOB 'registrations_*'",
+        )
+        .all(),
+    ).toEqual([]);
+    expect(confirmations).toHaveLength(0);
+  } finally {
+    clock.mockRestore();
+  }
+});
 
 it("acknowledges a lost verification response only for the same submission", async () => {
   expect(await post({ action: "send" })).toBe(202);
