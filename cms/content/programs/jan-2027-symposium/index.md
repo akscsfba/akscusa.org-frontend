@@ -4,6 +4,7 @@ date: "2027-01-23"
 kind: "event"
 status: "scheduled"
 registrationClosesAt: "2027-01-23T17:30:00Z"
+registrationTableSuffix: "aksc-2027-winter-symposium"
 registrationNote: "Free and open to all. Seats are limited, so please register in advance."
 registrationQuestions:
   - label: Your name
@@ -38,10 +39,10 @@ registrationQuestions:
     options: [A friend, My organization, AKSC website, Email, WhatsApp, Social media, Meetup, Flyer]
     otherLabel: Where did you hear about this event?
 heroImage:
-  src: "/media/programs/aksc-2027-winter-symposium/ambedkar-portrait.webp"
+  src: "/media/programs/jan-2027-symposium/ambedkar-portrait.webp"
   alt: "Portrait of Dr. B.R. Ambedkar"
 posters:
-  - src: "/media/programs/aksc-2027-winter-symposium/winter-symposium-flyer.jpeg"
+  - src: "/media/programs/jan-2027-symposium/winter-symposium-flyer.jpeg"
     alt: "AKSC 2027 Winter Symposium: Exploring the Life, Thought and Legacy of Dr. Ambedkar. Six books, five sessions and 13 presenters on January 23 in Room 255, Dr. MLK Jr. Library, San Jose. Registration required at akscusa.org/jan27sym."
 schedule: "9:30 AM to 5:30 PM PST"
 location: |-
@@ -57,7 +58,7 @@ featured: false
 draft: false
 ---
 
-![Ambedkar writing at his desk](/media/programs/aksc-2027-winter-symposium/ambedkar-writing.webp)
+![Ambedkar writing at his desk](/media/programs/jan-2027-symposium/ambedkar-writing.webp)
 _Dr. B.R. Ambedkar, 1950_
 
 Dr. B.R. Ambedkar entered public life at 27, when he submitted a memorandum to the Southborough (Franchise) Committee in January 1919 demanding political, social and economic safeguards for the caste-oppressed. Over the following decades he wrote widely on economics, history, law, anthropology, philosophy, nationalism, federalism and more.
@@ -74,7 +75,7 @@ We cannot cover all of his work in a single day. Instead, we have chosen six boo
 
 - **10:00 AM – 11:15 AM**
 
-  ![Cover of The Essential Writings of B.R. Ambedkar](/media/programs/aksc-2027-winter-symposium/essential-writings.webp "Oxford University Press, via Open Library")
+  ![Cover of The Essential Writings of B.R. Ambedkar](/media/programs/jan-2027-symposium/essential-writings.webp "Oxford University Press, via Open Library")
 
   ### The Essential Writings of B.R. Ambedkar
 
@@ -84,7 +85,7 @@ We cannot cover all of his work in a single day. Instead, we have chosen six boo
 
 - **11:25 AM – 12:25 PM**
 
-  ![Cover of Building the Ambedkar Revolution](/media/programs/aksc-2027-winter-symposium/building-the-ambedkar-revolution.webp "Bhashya Prakashan, via Indian Books and Periodicals")
+  ![Cover of Building the Ambedkar Revolution](/media/programs/jan-2027-symposium/building-the-ambedkar-revolution.webp "Bhashya Prakashan, via Indian Books and Periodicals")
 
   ### Building the Ambedkar Revolution: Sambhaji Tukaram Gaikwad and the Kokan Dalits
 
@@ -94,7 +95,7 @@ We cannot cover all of his work in a single day. Instead, we have chosen six boo
 
 - **1:05 PM – 2:20 PM**
 
-  ![Cover of B.R. Ambedkar: Perspectives on Social Exclusion and Inclusive Policies](/media/programs/aksc-2027-winter-symposium/social-exclusion.webp "Oxford University Press, via Amazon")
+  ![Cover of B.R. Ambedkar: Perspectives on Social Exclusion and Inclusive Policies](/media/programs/jan-2027-symposium/social-exclusion.webp "Oxford University Press, via Amazon")
 
   ### B.R. Ambedkar: Perspectives on Social Exclusion and Inclusive Policies
 
@@ -104,7 +105,7 @@ We cannot cover all of his work in a single day. Instead, we have chosen six boo
 
 - **2:30 PM – 3:30 PM**
 
-  ![Cover of Bhimrao Ramji Ambedkar and the Question of Socialism in India](/media/programs/aksc-2027-winter-symposium/question-of-socialism.webp "Palgrave Macmillan, via Springer Nature")
+  ![Cover of Bhimrao Ramji Ambedkar and the Question of Socialism in India](/media/programs/jan-2027-symposium/question-of-socialism.webp "Palgrave Macmillan, via Springer Nature")
 
   ### Bhimrao Ramji Ambedkar and the Question of Socialism in India
 
@@ -114,13 +115,13 @@ We cannot cover all of his work in a single day. Instead, we have chosen six boo
 
 - **3:40 PM – 4:55 PM**
 
-  ![Cover of Iconoclast](/media/programs/aksc-2027-winter-symposium/iconoclast.webp "Penguin Random House India")
+  ![Cover of Iconoclast](/media/programs/jan-2027-symposium/iconoclast.webp "Penguin Random House India")
 
   ### Iconoclast: A Reflective Biography of Dr. Babasaheb Ambedkar
 
   By Anand Teltumbde
 
-  ![Cover of Dr. Babasaheb Ambedkar: Life & Mission](/media/programs/aksc-2027-winter-symposium/life-and-mission.webp "Popular Prakashan")
+  ![Cover of Dr. Babasaheb Ambedkar: Life & Mission](/media/programs/jan-2027-symposium/life-and-mission.webp "Popular Prakashan")
 
   ### Dr. Babasaheb Ambedkar: Life & Mission
 

@@ -1,6 +1,6 @@
 # Programs: publishing and registration
 
-The [2027 Winter Symposium](../cms/content/programs/aksc-2027-winter-symposium/index.md)
+The [2027 Winter Symposium](../cms/content/programs/jan-2027-symposium/index.md)
 is a Programs entry. Organizers manage the copy, photos, agenda and questions.
 The site handles layout, validation, registration and confirmation emails.
 The form does not collect money, enforce a seat limit or issue tickets.
@@ -106,7 +106,7 @@ Bring a copy of the reading. First-time participants are welcome.
   **Facilitators:** AKSC volunteers
 ```
 
-For a complete example with media, see the [2027 Winter Symposium entry](../cms/content/programs/aksc-2027-winter-symposium/index.md).
+For a complete example with media, see the [2027 Winter Symposium entry](../cms/content/programs/jan-2027-symposium/index.md).
 For a form **without email**, see the [membership ID example](../README.md#program-registration).
 
 ### Choose a unique identifier
@@ -225,7 +225,9 @@ row.** The public form is not an edit or lookup tool.
 
 ### Storage and reporting
 
-By default the event ID is the program slug. The symposium uses
+By default the event ID is the program slug. The symposium keeps its original
+`registrationTableSuffix` after the page moved to `/programs/jan-2027-symposium/`,
+so its table and export remain
 `registrations_aksc-2027-winter-symposium` and `aksc-2027-winter-symposium.csv`.
 
 If the default name is taken, set **Registration table suffix** before

@@ -44,7 +44,7 @@ The page copy lives in `app/content/pages/magazine/index.md`.
    `jan27sym` gives you `https://akscusa.org/jan27sym`. Choose a descriptive title.
 3. Paste the **Destination URL or page path**. Use the final page address
    copied from your browser, such as `https://akscusa.org/books/`, a path
-   like `/programs/aksc-2027-winter-symposium/`, or an external HTTP(S) link.
+   like `/programs/jan-2027-symposium/`, or an external HTTP(S) link.
 4. Leave **Draft** off, save, then **Submit for review**. Try the short code on
    the Pages preview. The live address works after the change is merged and
    deployed. No code edits or Cloudflare dashboard changes are needed.

@@ -10,8 +10,8 @@ const answers = {
   food_preference: "Meat",
   heard_about: "A friend",
 };
-const symposium = "aksc-2027-winter-symposium";
-const symposiumPath = `/programs/${symposium}/`;
+const symposiumId = "aksc-2027-winter-symposium";
+const symposiumPath = "/programs/jan-2027-symposium/";
 const closesAt = Date.parse("2027-01-23T17:30:00Z");
 
 async function expectStatusInView(page: Page) {
@@ -184,7 +184,7 @@ test("Registration recovers after losing the verification response", ({
 async function register(page: Page, lostResponse: boolean) {
   const forms = await page.request.get("/program-registration.json");
   const events: Record<string, PublishedForm> = await forms.json();
-  const event = events[symposium];
+  const event = events[symposiumId];
   expect(event).toMatchObject({
     path: symposiumPath,
     closesAt,
