@@ -6,7 +6,7 @@ const answers = {
   name: "Example Reader",
   email: "reader@example.org",
   phone: "+1 (408) 555-0100",
-  organization: "None",
+  organization: "Community Library",
   food_preference: "Meat",
   heard_about: "A friend",
 };
@@ -56,7 +56,10 @@ test("a dropdown near the bottom shows a full choice at 200% text", async ({
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "200%";
   });
-  const food = page.getByLabel("Food preference", { exact: true });
+  const food = page.getByRole("combobox", {
+    name: "Food preference",
+    exact: true,
+  });
   for (const [width, height] of [
     [320, 480],
     [375, 667],
@@ -189,9 +192,12 @@ async function register(page: Page, lostResponse: boolean) {
     path: symposiumPath,
     closesAt,
   });
-  expect(event.questions.filter((q) => q.required).map((q) => q.key)).toEqual(
-    Object.keys(answers),
-  );
+  expect(event.questions.filter((q) => q.required).map((q) => q.key)).toEqual([
+    "name",
+    "email",
+    "food_preference",
+    "heard_about",
+  ]);
   expect(event.agenda).toHaveLength(7);
   expect(event.agenda?.flat()).toEqual(
     expect.arrayContaining([
@@ -208,6 +214,10 @@ async function register(page: Page, lostResponse: boolean) {
     .locator('#program-registration button[type="submit"]:enabled')
     .waitFor();
   await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("[data-registration-notice] + strong")).toHaveText(
+    "In-person only",
+  );
+  await expect(page.locator("#register")).not.toContainText("In-person only");
   for (const width of [320, 375, 768, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() => {
@@ -288,8 +298,8 @@ async function register(page: Page, lostResponse: boolean) {
       headers: status === 204 ? { "X-Registration-Email": "sent" } : {},
     });
   });
-  const email = page.getByLabel("Your email", { exact: true });
-  const name = page.getByLabel("Your name", { exact: true });
+  const email = page.getByRole("textbox", { name: "Your email", exact: true });
+  const name = page.getByRole("textbox", { name: "Your name", exact: true });
   const submit = page.getByRole("button", { name: "Send verification code" });
   await name.fill("   ");
   await email.fill(answers.email);
@@ -301,15 +311,28 @@ async function register(page: Page, lostResponse: boolean) {
   );
   await name.fill(answers.name);
   const phone = page.getByLabel("Phone", { exact: true });
+  await expect(
+    page
+      .locator("#registration-answers label:visible")
+      .filter({ hasText: "*" }),
+  ).toHaveCount(4);
+  await expect(phone).not.toHaveAttribute("required");
   await phone.fill("555-0100");
   await submit.click();
   await expect(phone).toBeFocused();
   await expect(page.getByText(/Enter a 10-digit US number/)).toBeVisible();
-  await phone.fill(answers.phone);
-  const organization = page.getByLabel("Name of your organization");
-  await expect(organization).toHaveRole("textbox");
-  await organization.fill(answers.organization);
-  const food = page.getByLabel("Food preference", { exact: true });
+  await phone.fill(lostResponse ? answers.phone : "");
+  const organization = page.getByRole("textbox", {
+    name: "Name of your organization",
+    exact: true,
+  });
+  await expect(organization).not.toHaveAttribute("required");
+  await expect(page.getByText(/Enter “None”/)).toHaveCount(0);
+  if (lostResponse) await organization.fill(answers.organization);
+  const food = page.getByRole("combobox", {
+    name: "Food preference",
+    exact: true,
+  });
   await submit.click();
   await expect(food).toBeFocused();
   await expect(food).toHaveAttribute("aria-invalid", "true");
@@ -337,7 +360,7 @@ async function register(page: Page, lostResponse: boolean) {
   await expect(detail).toBeDisabled();
   await expect(
     page.locator("#program-registration [required]:enabled"),
-  ).toHaveCount(6);
+  ).toHaveCount(4);
   await page.setViewportSize({ width: 375, height: 667 });
   await submit.focus();
   await page.keyboard.press("Enter");
@@ -416,6 +439,7 @@ async function register(page: Page, lostResponse: boolean) {
     "/contact/",
   );
   await expect(page.locator("[data-registration-notice]")).toHaveCount(0);
+  await expect(page.getByText("In-person only", { exact: true })).toBeVisible();
 
   await page.clock.setFixedTime(new Date(event.closesAt));
   await page.reload();

@@ -19,7 +19,6 @@ export interface RegistrationForm {
 
 export interface Registration {
   href: string;
-  note?: string;
   form?: RegistrationForm;
 }
 
@@ -27,16 +26,14 @@ export function registrationFor(
   {
     registrationUrl,
     registrationClosesAt,
-    registrationNote,
     registrationQuestions,
   }: RegistrationSettings,
   event: Omit<RegistrationForm, "closesAt" | "questions">,
 ): Registration | undefined {
-  if (registrationUrl) return { href: registrationUrl, note: registrationNote };
+  if (registrationUrl) return { href: registrationUrl };
   if (!registrationClosesAt) return;
   return {
     href: "#register",
-    note: registrationNote,
     form: {
       ...event,
       closesAt: registrationClosesAt.getTime(),

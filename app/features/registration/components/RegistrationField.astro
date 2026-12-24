@@ -5,6 +5,7 @@ import {
   otherOption,
   type RegistrationField,
 } from "~/features/registration/registration-fields";
+import FieldLabel from "./FieldLabel.astro";
 
 interface Props {
   field: RegistrationField;
@@ -12,7 +13,6 @@ interface Props {
 
 const { field } = Astro.props;
 const id = `registration-${field.name}`;
-const label = field.required ? field.label : `${field.label} (optional)`;
 const independentHint = field.autocomplete === "organization" && field.required;
 const checkbox = "size-5 shrink-0 scroll-mt-32 accent-accent-700";
 const control =
@@ -23,7 +23,7 @@ const control =
   {
     field.type !== "checkbox" && (
       <label for={id} class="font-display font-semibold">
-        {label}
+        <FieldLabel text={field.label} required={field.required} />
       </label>
     )
   }
@@ -38,7 +38,9 @@ const control =
     field.type === "checkbox" ? (
       field.options?.length ? (
         <fieldset class="min-w-0">
-          <legend class="font-display font-semibold">{label}</legend>
+          <legend class="font-display font-semibold">
+            <FieldLabel text={field.label} required={field.required} />
+          </legend>
           <p class="text-sm text-ambedkar-800">
             {field.required ? "Select one or more." : "Select all that apply."}
           </p>
@@ -65,7 +67,7 @@ const control =
             class={checkbox}
             aria-describedby={`${id}-error`}
           />
-          {label}
+          <FieldLabel text={field.label} required={field.required} />
         </label>
       )
     ) : field.type === "textarea" ? (
@@ -139,7 +141,7 @@ const control =
         hidden
         class="mt-2 grid grid-cols-1 gap-2 font-display font-semibold"
       >
-        {field.otherLabel}
+        <FieldLabel text={field.otherLabel} required />
         <input
           name={`other_${field.name}`}
           maxlength={field.maxLength}

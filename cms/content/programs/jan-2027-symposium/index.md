@@ -5,7 +5,9 @@ kind: "event"
 status: "scheduled"
 registrationClosesAt: "2027-01-23T17:30:00Z"
 registrationTableSuffix: "aksc-2027-winter-symposium"
-registrationNote: "Free and open to all. Seats are limited, so please register in advance."
+registrationNote: |-
+  Free and open to all. Seats are limited, so please register in advance.
+  In-person only
 registrationQuestions:
   - label: Your name
     key: name
@@ -21,12 +23,12 @@ registrationQuestions:
     key: phone
     type: text
     format: tel
-    required: true
+    required: false
   - label: Name of your organization
     key: organization
     type: text
     format: organization
-    required: true
+    required: false
   - label: Food preference
     key: food_preference
     type: select

@@ -570,9 +570,9 @@ collections:
           - Use lowercase letters, numbers, underscores, hyphens or tildes.
       - name: registrationNote
         label: Registration note
-        widget: string
+        widget: text
         required: false
-        hint: Optional admission or seating information shown with the registration link.
+        hint: Optional admission or seating information. In the event header, lines after the first appear in bold.
       - name: registrationQuestions
         label: Registration questions
         label_singular: Question
