@@ -5,6 +5,8 @@ import { render } from "astro:content";
 import { loadEditorialEntries } from "~/features/editorial/queries/entries";
 import { programBadge, programDetails } from "~/features/editorial/presenters";
 import ProgramLayout from "~/features/programs/components/ProgramLayout.astro";
+import EventRegistration from "~/features/registration/components/EventRegistration.astro";
+import { programHeader } from "~/features/programs/presenters";
 import SiteLayout from "~/layouts/SiteLayout.astro";
 
 export const getStaticPaths = (async () => {
@@ -16,15 +18,17 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { program } = Astro.props;
-const { Content } = await render(program);
+const { Content, headings } = await render(program);
+const header = programHeader(program, headings);
 ---
 
 <SiteLayout title={program.data.title} description={program.data.summary}>
   <ProgramLayout
+    header={header}
     title={program.data.title}
     summary={program.data.summary}
     badge={programBadge(program)}
-    details={programDetails(program)}
+    details={programDetails(program, header.registration?.href)}
     organisers={program.data.organisers}
     posters={program.data.posters}
     links={program.data.resources}
@@ -33,4 +37,9 @@ const { Content } = await render(program);
   >
     <Content />
   </ProgramLayout>
+  {
+    !header.agendaHref && header.registration?.form && (
+      <EventRegistration form={header.registration.form} />
+    )
+  }
 </SiteLayout>

@@ -265,9 +265,10 @@ export const programEyebrow = (program: Program) =>
   `${programKindLabel(program.data.kind)} · ${formatDate(program.data.date)}`;
 
 export function programMeta(program: Program): string[] {
-  return [program.data.schedule, program.data.location].filter(
-    (value): value is string => Boolean(value),
-  );
+  return [
+    program.data.schedule,
+    program.data.location?.replace(/\r?\n/g, ", "),
+  ].filter((value): value is string => Boolean(value));
 }
 
 export type ProgramPoster = Program["data"]["posters"][number];
@@ -290,7 +291,10 @@ export async function programCover(
   return { ...poster, ...(await measurePublicImage(poster.src)) };
 }
 
-export function programDetails(program: Program): Detail[] {
+export function programDetails(
+  program: Program,
+  registrationHref: string | undefined,
+): Detail[] {
   const details: Detail[] = [
     {
       term:
@@ -311,11 +315,11 @@ export function programDetails(program: Program): Detail[] {
     details.push({ term: "Location", description: program.data.location });
   }
 
-  if (program.data.status === "scheduled" && program.data.registrationUrl) {
+  if (registrationHref) {
     details.push({
       term: "Registration",
       description: "Register to participate",
-      href: program.data.registrationUrl,
+      href: registrationHref,
     });
   }
 

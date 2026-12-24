@@ -2,11 +2,53 @@ import { describe, expect, it } from "vitest";
 
 import {
   isShortLinkDestination,
+  shortLinkDestination,
   shortLinkLocation,
   shortLinkRules,
 } from "./redirects";
 
 describe("short-link redirects", () => {
+  it("keeps internal redirects on the current site and forwards the query", () => {
+    const destination = "/programs/winter-event/";
+    expect(shortLinkRules([{ code: "winter", destination }])).toBe(
+      `/winter ${destination} 302\n/winter/ ${destination} 302\n`,
+    );
+    expect(shortLinkLocation(destination, "?ref=flyer")).toBe(
+      `${destination}?ref=flyer`,
+    );
+  });
+  it.each([
+    ["/", "/"],
+    ["https://akscusa.org/books", "/books/"],
+    [
+      "https://www.akscusa.org/articles/essay/#details",
+      "/articles/essay/#details",
+    ],
+    ["/conferences/annual?ref=poster", "/conferences/annual/?ref=poster"],
+  ])("accepts pasted public page addresses: %s", (input, target) => {
+    expect(shortLinkDestination(input)).toBe(target);
+  });
+  it("handles queries and fragments together for internal links", () => {
+    expect(shortLinkLocation("/join/#membership", "?ref=poster")).toBe(
+      "/join/?ref=poster#membership",
+    );
+    expect(shortLinkLocation("/join/?ref=site#membership", "?ref=poster")).toBe(
+      "/join/?ref=site#membership",
+    );
+  });
+  it("blocks chains and loops even when the editor pastes an absolute address", () => {
+    expect(() =>
+      shortLinkRules([
+        { code: "alias", destination: "https://akscusa.org/alias/#top" },
+      ]),
+    ).toThrow("final page");
+    expect(() =>
+      shortLinkRules([
+        { code: "alias", destination: "/other" },
+        { code: "other", destination: "/books/" },
+      ]),
+    ).toThrow("final page");
+  });
   it("matches Pages query forwarding while keeping destination fragments", () => {
     expect(
       shortLinkLocation("https://example.org/book.pdf#page=10", "?ref=reading"),
@@ -32,9 +74,10 @@ describe("short-link redirects", () => {
   it.each([
     "javascript:alert(1)",
     "//example.org/book.pdf",
-    "/books/",
-    "https://akscusa.org/another",
-    "https://www.akscusa.org./another",
+    "/admin/",
+    "/programs/../",
+    "/%2fexample.org",
+    "https://akscusa.org//example.org/",
     "https://user:password@example.org/",
     "https://example.org/a b",
     "https://example.org/\\book",

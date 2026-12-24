@@ -1,0 +1,57 @@
+---
+import Calendar from "@tabler/icons/outline/calendar-event.svg";
+import Clock from "@tabler/icons/outline/clock.svg";
+import MapPin from "@tabler/icons/outline/map-pin.svg";
+
+interface Props {
+  date: string;
+  schedule?: string;
+  location?: string;
+}
+
+const { date, schedule, location } = Astro.props;
+const [venue, ...address] = location?.split(/\r?\n/) ?? [];
+const icon = "mt-0.5 size-5 shrink-0 text-ambedkar-700";
+---
+
+<dl class="mt-6 grid grid-cols-1 gap-3 leading-6 text-ambedkar-950">
+  <div class="flex min-w-0 gap-3">
+    <dt>
+      <Calendar class={icon} aria-hidden="true" /><span class="sr-only"
+        >Date</span
+      >
+    </dt>
+    <dd class="font-display text-xl leading-6 font-bold text-balance">
+      {date}
+    </dd>
+  </div>
+  {
+    schedule && (
+      <div class="flex min-w-0 gap-3">
+        <dt>
+          <Clock class={icon} aria-hidden="true" />
+          <span class="sr-only">Time</span>
+        </dt>
+        <dd class="font-display text-lg leading-6 font-semibold text-balance tabular-nums">
+          {schedule}
+        </dd>
+      </div>
+    )
+  }
+  {
+    venue && (
+      <div class="flex min-w-0 gap-3">
+        <dt>
+          <MapPin class={icon} aria-hidden="true" />
+          <span class="sr-only">Location</span>
+        </dt>
+        <dd class="text-pretty">
+          <span class="font-display font-semibold">{venue}</span>
+          {address.map((line) => (
+            <span class="block text-ambedkar-800">{line}</span>
+          ))}
+        </dd>
+      </div>
+    )
+  }
+</dl>

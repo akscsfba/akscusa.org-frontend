@@ -45,6 +45,16 @@ function check(body: string, files: Record<string, string> = {}) {
 }
 
 describe("build page inventory", () => {
+  it("requires internal short links to point to a built program", () => {
+    const rules = { _redirects: "/winter /programs/winter-event/ 302\n" };
+    expect(() => check("", rules)).toThrow("Invalid generated");
+    expect(
+      check('<a href="/winter">Winter event</a>', {
+        ...rules,
+        "programs/winter-event/index.html": html("<h1>Winter event</h1>"),
+      }).passed,
+    ).toBe(true);
+  });
   it("recognizes short-link destinations without treating them as media files", () => {
     const rules =
       "/book https://example.org/book.pdf 302\n/book/ https://example.org/book.pdf 302\n";

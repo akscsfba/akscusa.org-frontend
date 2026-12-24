@@ -1,7 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { conferenceDetails } from "./presenters";
-import { conference } from "./test-fixtures";
+import { conferenceDetails, programDetails } from "./presenters";
+import { conference, program } from "./test-fixtures";
+
+it("uses only the registration link resolved for the page", () => {
+  const event = program("discussion", "2027-01-23", {
+    status: "scheduled",
+    registrationUrl: "https://example.org/register",
+  });
+  const registration = (href: string | undefined) =>
+    programDetails(event, href).find((item) => item.term === "Registration");
+  expect(registration(event.data.registrationUrl)?.href).toBe(
+    "https://example.org/register",
+  );
+  expect(registration(undefined)).toBeUndefined();
+});
 
 afterEach(() => {
   vi.useRealTimers();

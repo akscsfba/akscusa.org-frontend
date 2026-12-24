@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
+import { registrationColumn } from "~/schemas/registration-column";
 
 import {
   cmsEntryId,
@@ -40,16 +41,44 @@ import {
   uploadCollision,
 } from "./editor-fixtures";
 
-describe("Pacific reading authoring and calendar-only controls", () => {
-  it("uses the pinned Pacific-input/UTC-output profile without dropping the offset in a format", () => {
-    const field = fieldNamed("book-readings", "date");
+it("rejects reserved registration field IDs in the editor as well as the build", () => {
+  const field = fieldNamed("programs", "registrationQuestions.key");
+  const pattern = new RegExp(field.pattern?.[0] ?? "");
+  for (const key of [
+    "request_id",
+    "registered_at",
+    "email_verified_at",
+    "program",
+    "answers_json",
+    "rowid",
+    "oid",
+    "program_name",
+    "email",
+    "food_preference",
+  ]) {
+    expect(pattern.test(key), key).toBe(
+      registrationColumn.safeParse(key).success,
+    );
+  }
+});
 
-    expect(field.widget).toBe("datetime");
-    expect(field.input_timezone).toBe("America/Los_Angeles");
-    expect(field.output_utc).toBe(true);
-    expect(field.format).toBeUndefined();
-    expect(field.type).not.toBe("date");
-  });
+describe("Pacific times and calendar-only controls", () => {
+  const timedFields = [
+    ["book-readings", "date"],
+    ["programs", "registrationClosesAt"],
+  ];
+  it.each(timedFields)(
+    "uses Pacific input and UTC output for %s.%s",
+    (collection, name) => {
+      const field = fieldNamed(collection, name);
+
+      expect(field.widget).toBe("datetime");
+      expect(field.input_timezone).toBe("America/Los_Angeles");
+      expect(field.output_utc).toBe(true);
+      expect(field.format).toBeUndefined();
+      expect(field.type).not.toBe("date");
+    },
+  );
 
   it.each(readingInputs)(
     "accepts the actual serialized Pacific input $input across DST seasons",
@@ -67,7 +96,13 @@ describe("Pacific reading authoring and calendar-only controls", () => {
     const calendars = config.collections.flatMap((collection) =>
       nestedFields(collection.fields)
         .filter(({ field }) => field.widget === "datetime")
-        .filter(() => collection.name !== "book-readings"),
+        .filter(
+          ({ field }) =>
+            !timedFields.some(
+              ([owner, name]) =>
+                collection.name === owner && field.name === name,
+            ),
+        ),
     );
 
     expect(calendars.length).toBeGreaterThan(0);
@@ -198,6 +233,7 @@ const localImages = [
   { collection: "books", field: "cover", folder: "books" },
   { collection: "authors", field: "portrait.src", folder: "authors" },
   { collection: "programs", field: "posters.src", folder: "programs" },
+  { collection: "programs", field: "heroImage.src", folder: "programs" },
   {
     collection: "book-readings",
     field: "posters.src",

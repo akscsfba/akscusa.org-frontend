@@ -100,6 +100,8 @@ export function readBuildInventory(directory: string): BuildInventory {
         !source?.startsWith("/") ||
         !destination ||
         !isShortLinkDestination(destination) ||
+        (destination.startsWith("/") &&
+          !pages.some((page) => page.route === destination.split(/[?#]/)[0])) ||
         status !== "302"
       ) {
         throw new Error(`Invalid generated short-link rule: ${line}`);

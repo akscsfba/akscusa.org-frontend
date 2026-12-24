@@ -1,0 +1,159 @@
+---
+import Button from "@starwind-ui/astro/button";
+import Container from "~/components/ui/Container.astro";
+import EventDetails from "~/components/ui/EventDetails.astro";
+import { formatPacificTime } from "~/lib/dates";
+import type { RegistrationForm } from "~/features/registration/presenters";
+import { registrationFields } from "~/features/registration/registration-fields";
+import RegistrationField from "./RegistrationField.astro";
+
+interface Props {
+  form: RegistrationForm;
+  embedded?: boolean;
+}
+
+const { id, eventTitle, date, schedule, location, closesAt, questions } =
+  Astro.props.form;
+const fields = registrationFields(questions);
+const email = fields.find((field) => field.type === "email");
+const Wrapper = Astro.props.embedded ? "div" : Container;
+---
+
+<Wrapper class={Astro.props.embedded ? "pt-6" : "pb-16 sm:pb-24"}>
+  <section
+    id="register"
+    class="grid scroll-mt-28 grid-cols-1 rounded-xl border border-rule bg-paper wrap-anywhere text-ambedkar-950 lg:grid-cols-[2fr_3fr]"
+    aria-labelledby="register-title"
+  >
+    <div
+      class="rounded-t-xl bg-ambedkar-100 p-[min(1.25rem,4vw)] sm:p-9 lg:rounded-l-xl lg:rounded-tr-none lg:p-12"
+    >
+      <h2
+        id="register-title"
+        class="font-display text-3xl leading-tight font-bold tracking-display text-balance sm:text-4xl"
+      >
+        Register for {eventTitle}
+      </h2>
+      <EventDetails date={date} schedule={schedule} location={location} />
+      {
+        email && (
+          <p
+            id="registration-instructions"
+            class="mt-5 max-w-lg font-serif text-lg leading-relaxed text-ambedkar-900"
+          >
+            {email.required
+              ? "One registration per email address."
+              : "If you provide an email address, we’ll send a six-digit code to verify it."}
+          </p>
+        )
+      }
+      <slot />
+    </div>
+    <div class="min-w-0 self-center p-[min(1.25rem,4vw)] sm:p-9 lg:p-12">
+      <form
+        id="program-registration"
+        action="/api/program-registration"
+        data-closes-at={closesAt}
+        data-event-title={eventTitle}
+        data-questions={JSON.stringify(questions)}
+        method="post"
+        class="grid grid-cols-1 gap-5"
+      >
+        <input type="hidden" name="program" value={id} />
+        <p class="font-semibold text-ambedkar-900">
+          Complete registration by <time
+            datetime={new Date(closesAt).toISOString()}
+            >{formatPacificTime(new Date(closesAt))}</time
+          >.
+        </p>
+        <p class="text-sm text-ambedkar-800">
+          {
+            fields.every((field) => field.required)
+              ? "All fields are required."
+              : "All fields are required unless marked optional."
+          }
+        </p>
+        <fieldset
+          id="registration-answers"
+          class="grid min-w-0 grid-cols-1 gap-5"
+        >
+          <legend class="sr-only">Registration details</legend>
+          {fields.map((field) => <RegistrationField field={field} />)}
+        </fieldset>
+        <p class="text-sm leading-relaxed text-ambedkar-800">
+          AKSC will use your responses to organize this event. Registrations are
+          non-transferable.
+        </p>
+        {
+          email && (
+            <div id="verification" hidden class="grid grid-cols-1 gap-2">
+              <label for="registration-code" class="font-display font-semibold">
+                Email verification code
+              </label>
+              <p id="code-hint" class="text-ambedkar-800" />
+              <div class="grid scroll-mt-20 grid-cols-1 gap-2">
+                <input
+                  id="registration-code"
+                  type="text"
+                  name="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxlength="6"
+                  aria-describedby="code-hint code-error"
+                  disabled
+                  required
+                  class="field max-w-xs min-w-0 scroll-mt-32 border-ambedkar-500 px-2 text-lg tracking-wide tabular-nums aria-invalid:border-alert-700 sm:text-xl sm:tracking-widest"
+                />
+                <p
+                  id="code-error"
+                  role="alert"
+                  class="text-sm text-alert-700 empty:hidden"
+                />
+              </div>
+              <Button.Root
+                type="button"
+                id="resend-code"
+                disabled
+                class="min-h-11 justify-self-start font-display font-semibold underline underline-offset-4"
+              >
+                Send a new code
+              </Button.Root>
+            </div>
+          )
+        }
+        <div id="registration-turnstile" class="min-w-0 scroll-mt-28" hidden>
+        </div>
+        <Button.Root
+          type="submit"
+          disabled
+          class="btn btn-primary w-full max-w-full disabled:opacity-70 max-sm:px-2 sm:w-auto sm:justify-self-start"
+          >{
+            email?.required ? "Send verification code" : "Register"
+          }</Button.Root
+        >
+      </form>
+      <p
+        id="registration-status"
+        role="status"
+        tabindex="-1"
+        class="mt-4 scroll-mt-20 text-base empty:mt-0 sm:text-lg"
+      >
+      </p>
+      <p id="registration-contact" hidden class="mt-4">
+        Questions? <a href="/contact/" class="underline underline-offset-4"
+          >Contact AKSC</a
+        >.
+      </p>
+      <noscript
+        >Enable JavaScript to register or <a class="underline" href="/contact/"
+          >contact AKSC</a
+        >.</noscript
+      >
+    </div>
+  </section>
+</Wrapper>
+
+<script>
+  import "~/features/registration/registration";
+</script>

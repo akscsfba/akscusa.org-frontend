@@ -1,5 +1,11 @@
 {
   "version": 1,
-  "include": ["/auth", "/callback", "/workspace", "/workspace/*"],
+  "include": [
+    "/auth",
+    "/callback",
+    "/workspace",
+    "/workspace/*",
+    "/api/program-registration"
+  ],
   "exclude": []
 }

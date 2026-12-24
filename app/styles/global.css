@@ -835,7 +835,8 @@
    * the rest of the control and costs no request. `appearance: none` removes
    * the platform arrow that would otherwise sit beside it.
    */
-  select.field {
+  select.field,
+  .field[data-sw-select-trigger] {
     appearance: none;
     padding-right: 2.5rem;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c1e36' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -1149,6 +1150,10 @@
  * shared by every poster on it, which is why it is styled here rather than in
  * a component: the markup has no scope attribute to match.
  */
+html:has(.poster-viewer[open]) {
+  overflow: hidden;
+}
+
 .poster-viewer {
   margin: 0;
   height: 100dvh;
@@ -1168,7 +1173,8 @@
 
 .poster-viewer[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(40dvh, 1fr) auto;
 }
 
 .poster-viewer::backdrop {
@@ -1177,51 +1183,67 @@
 
 .poster-viewer__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
+  max-height: 35dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: min(0.75rem, 2vw);
+  padding: min(0.75rem, 2dvh) min(1rem, 3vw);
 }
 
-.poster-viewer__close {
-  min-height: 2.75rem;
+.poster-viewer__bar button {
+  min-height: 44px;
   border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 0.5rem;
-  padding: 0.5rem 1.25rem;
+  padding: min(0.5rem, 1dvh) min(1.25rem, 3vw);
   font-family: var(--font-display);
   font-size: 0.875rem;
   font-weight: 600;
   transition: background-color 200ms var(--ease-out-firm);
 }
 
-.poster-viewer__close:hover {
-  background: rgb(255 255 255 / 14%);
+@media (hover: hover) {
+  .poster-viewer__bar button:enabled:hover {
+    background: rgb(255 255 255 / 14%);
+  }
 }
 
 .poster-viewer__stage {
-  position: relative;
-  display: grid;
-  place-items: stretch;
+  container-type: size;
+  display: flex;
   min-height: 0;
-  padding-inline: 0.75rem;
+  min-width: 0;
+  margin-inline: 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
-/*
- * The box fills the stage and the poster is letterboxed inside it. Sizing with
- * `max-height: 100%` does not work here: the stage's height comes from
- * stretching into a `1fr` row rather than from a specified height, so the
- * percentage never resolves and a tall poster is laid out at the full stage
- * width, overflowing the viewport. `PanelSequence` solves it the same way.
- */
 .poster-viewer__image {
   width: 100%;
   height: 100%;
   min-height: 0;
   object-fit: contain;
+  cursor: zoom-in;
+}
+
+/* Scale the artwork, not its letterbox. Auto margins keep every edge reachable. */
+.poster-viewer__stage[data-zoomed] .poster-viewer__image {
+  flex: none;
+  margin: auto;
+  width: min(200cqw, calc(200cqh * var(--aspect)));
+  max-width: none;
+  height: auto;
+  cursor: zoom-out;
 }
 
 .poster-viewer__caption {
-  padding: 0.75rem 1.25rem 1.25rem;
+  max-height: 24dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: min(0.75rem, 2dvh) min(1.25rem, 4vw);
   text-align: center;
   font-size: 0.875rem;
   line-height: 1.5rem;

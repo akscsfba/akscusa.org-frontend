@@ -88,7 +88,7 @@ collections:
   - name: short-links
     label: Short links
     label_singular: Short link
-    description: Share reading materials with a short akscusa.org address. Published changes take effect after deployment.
+    description: Create a short akscusa.org address for a public page or external resource. Save and submit for review to publish.
     folder: cms/content/short-links
     create: true
     identifier_field: code
@@ -105,16 +105,16 @@ collections:
             "Use lowercase letters and numbers, optionally separated by single hyphens.",
           ]
         hint: "For akscusa.org/ptitfm enter ptitfm. Choose an unused code, not a site path such as books or admin. The filename fixes the address when created; changing this field later does not rename it."
-      - { name: title, label: Material title, widget: string }
+      - { name: title, label: Title, widget: string }
       - name: destination
-        label: Destination URL
+        label: Destination URL or page path
         widget: string
         pattern:
           [
-            '^https?://[^\s\\]+$',
-            "Enter a full HTTP(S) URL without spaces or backslashes.",
+            '^(?:https?://[^/\s\\][^\s\\]*|/(?!/)[^\s\\]*)$',
+            "Paste a full link starting with https:// or http://, or a page path starting with /.",
           ]
-        hint: "Paste the external reading material URL. Do not use an akscusa.org destination or a URL containing login credentials."
+        hint: "Copy the final page address from your browser, for example https://akscusa.org/books/ or /books/. Do not use another short link, an admin page, or a link containing login credentials."
       - name: draft
         label: Draft
         widget: boolean
@@ -530,7 +530,11 @@ collections:
           required: false,
           hint: "Use the time and time zone shown in the announcement.",
         }
-      - { name: location, label: Location, widget: string, required: false }
+      - name: location
+        label: Location
+        widget: text
+        required: false
+        hint: Put the venue first, then the room and street address on separate lines.
       - name: organisers
         label: Organised by
         widget: list
@@ -547,7 +551,86 @@ collections:
         label: Registration URL
         widget: string
         required: false
-        hint: Shown only while the program is scheduled.
+        hint: For an external form only. Leave both registration fields blank for no registration.
+      - name: registrationClosesAt
+        label: AKSC registration deadline (Pacific)
+        widget: datetime
+        required: false
+        default: ""
+        input_timezone: America/Los_Angeles
+        output_utc: true
+        hint: Set a deadline to accept registrations on this site for an upcoming event. Leave the external URL blank.
+      - name: registrationTableSuffix
+        label: Registration table suffix
+        widget: string
+        required: false
+        hint: Leave blank to use the page slug. For a naming conflict, choose a unique suffix such as workshop-2028 before opening registration. Changing it later starts a new list.
+        pattern:
+          - "^(?:[a-z0-9_~-]+)?$"
+          - Use lowercase letters, numbers, underscores, hyphens or tildes.
+      - name: registrationNote
+        label: Registration note
+        widget: string
+        required: false
+        hint: Optional admission or seating information shown with the registration link.
+      - name: registrationQuestions
+        label: Registration questions
+        label_singular: Question
+        widget: list
+        required: false
+        max: 20
+        summary: "{{fields.label}}"
+        hint: Required verified email identifies each registration automatically. Otherwise mark one required text box as the primary key.
+        fields:
+          - { name: label, label: Question or field name, widget: string }
+          - name: key
+            label: Permanent field ID
+            widget: string
+            pattern:
+              [
+                "^(?!(?:request_id|registered_at|email_verified_at|program|answers_json|rowid|oid)$)[a-z][a-z0-9_]{0,47}$",
+                "Use 1–48 lowercase letters, numbers or underscores, starting with a letter. Reserved: request_id, registered_at, email_verified_at, program, answers_json, rowid, oid.",
+              ]
+            hint: Used as the database and CSV column, for example food_preference. Keep this ID when rewording a question. Use email for verified email.
+          - name: type
+            label: Input control
+            widget: select
+            default: text
+            options:
+              - { label: Text box, value: text }
+              - { label: Long answer, value: textarea }
+              - { label: Dropdown, value: select }
+              - { label: Checkbox, value: checkbox }
+          - name: format
+            label: Text box format
+            widget: select
+            required: false
+            hint: Leave blank for ordinary text or other controls. Verified email sends a six-digit code.
+            options:
+              - { label: Plain text, value: plain }
+              - { label: Person’s name, value: name }
+              - { label: Verified email, value: email }
+              - { label: Phone number, value: tel }
+              - { label: Organization, value: organization }
+          - { name: required, label: Required, widget: boolean, default: true }
+          - name: primaryKey
+            label: Primary key
+            widget: boolean
+            required: false
+            default: false
+            hint: If email is optional or absent, choose one required text box with a unique value per attendee, such as a membership ID. Keep it unchanged after registration opens.
+          - name: options
+            label: Choices or suggestions
+            widget: list
+            required: false
+            max: 40
+            hint: Dropdowns need choices. Checkboxes allow multiple selections or a single yes/no box if left blank. Text boxes accept suggestions.
+            field: { name: option, label: Choice, widget: string }
+          - name: otherLabel
+            label: Other answer prompt
+            widget: string
+            required: false
+            hint: For dropdowns only. Enter a prompt to add an Other choice with a write-in answer.
       - *topics_field
       - name: resources
         label: Resources
@@ -582,6 +665,15 @@ collections:
               hint: "Describe the information and people shown in the poster.",
             }
           - { name: caption, label: Caption, widget: string, required: false }
+      - name: heroImage
+        label: Event photograph
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - <<: *local_image
+            hint: Upload a photograph or choose one from the site's media library.
+          - { name: alt, label: Alternative text, widget: string }
       - *external_source
       - { name: featured, label: Featured, widget: boolean, default: false }
       - *draft_field

@@ -10,12 +10,34 @@
     // Set false only to pause remote CMS editing.
     "CMS_WORKSPACES_ENABLED": "true",
   },
-  // Add the D1 binding after `wrangler d1 create akscusa-customer-orders`.
-  // "d1_databases": [
-  //   {
-  //     "binding": "ORDERS_DB",
-  //     "database_name": "akscusa-customer-orders",
-  //     "database_id": "REPLACE_WITH_D1_DATABASE_ID",
-  //   },
-  // ],
+  "d1_databases": [
+    {
+      "binding": "REGISTRATIONS_DB",
+      "database_name": "akscusa-registrations",
+      "database_id": "67f1a816-c81b-45a5-b384-7518138cb8c7",
+      "migrations_dir": "migrations/registrations",
+    },
+    // Add the D1 binding after `wrangler d1 create akscusa-customer-orders`.
+    // {
+    //   "binding": "ORDERS_DB",
+    //   "database_name": "akscusa-customer-orders",
+    //   "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+    // },
+  ],
+  "env": {
+    "preview": {
+      "vars": {
+        "ALLOWED_DOMAINS": "akscusa.org",
+        "CMS_WORKSPACES_ENABLED": "true",
+      },
+      "d1_databases": [
+        {
+          "binding": "REGISTRATIONS_DB",
+          "database_name": "akscusa-registrations-preview",
+          "database_id": "3d65dbc1-bfdb-4b46-9ced-e50191f322fb",
+          "migrations_dir": "migrations/registrations",
+        },
+      ],
+    },
+  },
 }
