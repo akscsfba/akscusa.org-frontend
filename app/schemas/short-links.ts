@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import {
-  isShortLinkDestination,
+  shortLinkDestination,
   shortCodePattern,
 } from "~/features/short-links/redirects";
 
@@ -16,10 +16,15 @@ export const shortLinks = defineCollection({
   }),
   schema: z.object({
     title: z.string().min(1),
-    destination: z.string().refine(isShortLinkDestination, {
-      message:
-        "Use a full external HTTP(S) URL without spaces or credentials. Links to akscusa.org would risk redirect loops.",
-    }),
+    destination: z
+      .string()
+      .transform(shortLinkDestination)
+      .pipe(
+        z.string({
+          error:
+            "Paste a public page URL or /path/ without spaces or credentials.",
+        }),
+      ),
     draft: z.boolean().default(false),
   }),
 });

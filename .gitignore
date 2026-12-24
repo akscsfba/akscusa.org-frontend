@@ -33,3 +33,6 @@ test-results/
 
 # Cloudflare local state
 .wrangler/
+
+# Private, organizer-only attendee lists
+/registration-exports/

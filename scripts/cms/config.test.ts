@@ -22,7 +22,7 @@ import { CMS_REPO_PLACEHOLDER } from "./repo";
 import { shortCodePattern } from "~/features/short-links/redirects";
 
 describe("Sveltia CMS configuration", () => {
-  it("lets editors create stable short codes with external destinations", () => {
+  it("lets editors create short links to public pages or external destinations", () => {
     const collection = config.collections.find(
       (entry) => entry.name === "short-links",
     );
@@ -33,6 +33,14 @@ describe("Sveltia CMS configuration", () => {
     expect(collection?.preview_path).toBe("/{{slug}}");
     const code = collection?.fields?.find((field) => field.name === "code");
     expect(code?.pattern?.[0]).toBe(shortCodePattern.source);
+    const destination = collection?.fields?.find(
+      (field) => field.name === "destination",
+    );
+    const pattern = new RegExp(destination?.pattern?.[0] ?? "");
+    expect(pattern.test("/books/")).toBe(true);
+    expect(pattern.test("https://akscusa.org/conferences/")).toBe(true);
+    expect(pattern.test("https://example.org/book.pdf")).toBe(true);
+    expect(pattern.test("//example.org")).toBe(false);
     expect(collection?.fields?.map((field) => field.name)).toEqual([
       "code",
       "title",

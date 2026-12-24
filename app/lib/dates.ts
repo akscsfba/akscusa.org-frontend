@@ -13,6 +13,11 @@ const dayFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const fullDayFormatter = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "full",
+  timeZone: "UTC",
+});
+
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
@@ -20,6 +25,8 @@ const monthFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export const formatDate = (date: Date): string => dayFormatter.format(date);
+export const formatFullDate = (date: Date): string =>
+  fullDayFormatter.format(date);
 export const formatMonth = (date: Date): string => monthFormatter.format(date);
 
 // A reading is scheduled at a time of day, not just on a date, and the circle

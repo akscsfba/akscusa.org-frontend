@@ -1,0 +1,154 @@
+---
+import Input from "@starwind-ui/astro/input";
+import Select from "@starwind-ui/astro/select";
+import {
+  otherOption,
+  type RegistrationField,
+} from "~/features/registration/registration-fields";
+
+interface Props {
+  field: RegistrationField;
+}
+
+const { field } = Astro.props;
+const id = `registration-${field.name}`;
+const label = field.required ? field.label : `${field.label} (optional)`;
+const independentHint = field.autocomplete === "organization" && field.required;
+const checkbox = "size-5 shrink-0 scroll-mt-32 accent-accent-700";
+const control =
+  "field min-w-0 scroll-mt-32 border-ambedkar-500 text-base font-normal aria-invalid:border-alert-700";
+---
+
+<div class="grid grid-cols-1 gap-2">
+  {
+    field.type !== "checkbox" && (
+      <label for={id} class="font-display font-semibold">
+        {label}
+      </label>
+    )
+  }
+  {
+    independentHint && (
+      <p id={`${id}-hint`} class="text-sm text-ambedkar-800">
+        Enter “None” if you’re attending independently.
+      </p>
+    )
+  }
+  {
+    field.type === "checkbox" ? (
+      field.options?.length ? (
+        <fieldset class="min-w-0">
+          <legend class="font-display font-semibold">{label}</legend>
+          <p class="text-sm text-ambedkar-800">
+            {field.required ? "Select one or more." : "Select all that apply."}
+          </p>
+          {field.options.map((option) => (
+            <label class="flex min-h-11 items-center gap-3">
+              <Input.Root
+                type="checkbox"
+                name={field.name}
+                value={option}
+                class={checkbox}
+                aria-describedby={`${id}-error`}
+              />
+              {option}
+            </label>
+          ))}
+        </fieldset>
+      ) : (
+        <label class="flex min-h-11 items-center gap-3 font-display font-semibold">
+          <Input.Root
+            type="checkbox"
+            name={field.name}
+            value="Yes"
+            required={field.required}
+            class={checkbox}
+            aria-describedby={`${id}-error`}
+          />
+          {label}
+        </label>
+      )
+    ) : field.type === "textarea" ? (
+      <textarea
+        id={id}
+        name={field.name}
+        required={field.required}
+        rows={4}
+        maxlength={field.maxLength}
+        class={control}
+        aria-describedby={`${id}-error`}
+      />
+    ) : field.type === "select" ? (
+      <Select.Root name={field.name} required={field.required} modal={false}>
+        <Select.Trigger
+          id={id}
+          class={`${control} cursor-pointer text-left aria-expanded:border-ambedkar-800`}
+          aria-describedby={`${id}-error`}
+        >
+          <Select.Value placeholder="Select one">Select one</Select.Value>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false}>
+            <Select.Popup class="z-60 max-h-[min(20rem,var(--sw-floating-available-height,50dvh))] min-h-[min(6rem,30dvh)] w-(--anchor-width) overflow-y-auto overscroll-contain rounded-lg border border-ambedkar-500 bg-paper p-1 text-ambedkar-950 shadow-soft">
+              <Select.List>
+                {[
+                  ...(!field.required ? [""] : []),
+                  ...(field.options ?? []),
+                  ...(field.otherLabel ? [otherOption] : []),
+                ].map((option) => (
+                  <Select.Item
+                    value={option}
+                    class="flex min-h-11 cursor-pointer items-center rounded-sm px-3 py-2 wrap-anywhere aria-selected:font-bold data-highlighted:bg-ambedkar-100"
+                  >
+                    <Select.ItemText>{option || "Select one"}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ) : (
+      <Input.Root
+        id={id}
+        name={field.name}
+        type={field.type}
+        autocomplete={field.autocomplete}
+        list={field.suggestions ? `${id}-options` : undefined}
+        required={field.required}
+        maxlength={field.maxLength}
+        class={control}
+        aria-describedby={
+          independentHint ? `${id}-hint ${id}-error` : `${id}-error`
+        }
+      />
+    )
+  }
+  {
+    field.suggestions && (
+      <datalist id={`${id}-options`}>
+        {field.suggestions.map((option) => (
+          <option value={option} />
+        ))}
+      </datalist>
+    )
+  }
+  {
+    field.otherLabel && (
+      <label
+        hidden
+        class="mt-2 grid grid-cols-1 gap-2 font-display font-semibold"
+      >
+        {field.otherLabel}
+        <input
+          name={`other_${field.name}`}
+          maxlength={field.maxLength}
+          class={control}
+          aria-describedby={`${id}-error`}
+          disabled
+        />
+      </label>
+    )
+  }
+  <p id={`${id}-error`} class="text-alert-700 empty:hidden"></p>
+</div>

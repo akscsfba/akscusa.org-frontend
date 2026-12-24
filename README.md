@@ -39,17 +39,22 @@ The page copy lives in `app/content/pages/magazine/index.md`.
 
 ## Short links
 
-In the CMS, choose **Short links → New short link**, enter a short code (for
-example `ptitfm`), a material title, and its full external HTTP(S) destination.
-Publish through the usual review workflow; the link becomes live after the
-merged change is deployed. `https://akscusa.org/ptitfm` redirects to Anuradha
-Gandhy's _Philosophical Trends in the Feminist Movement_ PDF.
+1. Sign in at `/admin/`, open the editor and choose **Short links → New short link**.
+2. Enter the **Short code** only, without a slash or domain. For example,
+   `jan27sym` gives you `https://akscusa.org/jan27sym`. Choose a descriptive title.
+3. Paste the **Destination URL or page path**. Use the final page address
+   copied from your browser, such as `https://akscusa.org/books/`, a path
+   like `/programs/jan-2027-symposium/`, or an external HTTP(S) link.
+4. Leave **Draft** off, save, then **Submit for review**. Try the short code on
+   the Pages preview. The live address works after the change is merged and
+   deployed. No code edits or Cloudflare dashboard changes are needed.
 
 These repeating, contributor-managed records belong in the CMS, not D1.
 Markdown files in `cms/content/short-links/` generate Cloudflare Pages'
 `_redirects` file at build time. Both `/code` and `/code/` use HTTP 302 so an
 editor can update the destination without a permanently cached redirect.
-Destinations must be external to avoid redirect loops. Existing page and asset
+Internal destinations must be published public pages, not other short links.
+The build rejects missing pages and redirect chains. Existing page and asset
 names are reserved; a collision fails the build rather than hiding a page.
 Pages supports at most 1,000 short links here (two rules per link).
 
@@ -813,6 +818,190 @@ Deleting an entry is not permission to delete an image or PDF another entry
 uses. Retained, unreferenced files can be reviewed as housekeeping; a missing
 referenced file must still fail the content or link gate. Remove shared assets
 only after checking their references, in the same reviewed change where needed.
+
+## Program registration
+
+Start with the **[Programs guide](docs/programs.md)** for a complete event
+example, the publishing checklist and the registration architecture.
+
+Registration is optional for each scheduled program.
+Leave the URL and deadline empty for no registration. Set `registrationUrl`
+for an external form, or set `registrationClosesAt` in Pacific time and add
+**Registration questions** for an AKSC form. Keep the slug stable once
+registration opens: it identifies the event.
+
+Each event defines its own questions, order and required fields. No fields
+are added automatically. Give each question a unique label and a permanent
+field ID (`key`), then choose a control. The ID becomes the D1 column and
+CSV header. Use lowercase letters, numbers and underscores, starting with a
+letter. Reserve `email` for verified email. Keep IDs unchanged when editing
+labels, and never reuse a retired ID for an unrelated question.
+
+- **Text box** accepts any short answer. Optionally add suggestions or choose
+  a format for name, verified email, phone or organization.
+- **Long answer** accepts multiple lines of text.
+- **Dropdown** needs a list of choices. Add an Other prompt for a write-in answer.
+- **Checkbox** without choices records Yes or No. Required means the visitor
+  must check it. With choices, visitors can select multiple options; required
+  means at least one. Each selected choice gets a line in the same CSV cell.
+
+Required verified email is the primary key automatically. If email is optional
+or omitted, mark exactly one other required text box as **Primary key**.
+Choose something unique per attendee, not a shared value such as an organization.
+Keep that field ID and its primary-key setting fixed after registration opens.
+Phone fields accept ten-digit US numbers with or without `+1` and international
+numbers with an explicit `+` country code. The browser and server use the same
+Zod rules. Numbers are stored with their country code, for example
+`+14085550100`, or digits only (`14085550100`) when used as a primary key.
+This checks the format, not ownership of the number.
+
+For example, a walk can use a membership ID instead of email:
+
+```yaml
+registrationQuestions:
+  - label: Membership ID
+    key: member_id
+    type: text
+    required: true
+    primaryKey: true
+  - label: Preferred route
+    key: route
+    type: select
+    required: true
+    options: [Short, Long]
+```
+
+Only use the **Verified email** text box format when needed. If an address is supplied,
+Gmail sends a six-digit code and the first verified registration per event and email
+wins. Without an address, registration submits directly. The first submission
+for the chosen key wins even if the visitor registers from a different device.
+After the first verified email registration, Gmail sends a receipt with the
+published event details and schedule. Duplicate submissions
+do not send another receipt. If delivery fails, the registration stays saved
+and the page tells the visitor to keep the event details. Requests without
+email receive only the on-page acknowledgement.
+
+`/program-registration.json` contains the current questions, paths and deadlines
+for published programs. The Pages Function validates answers by permanent
+field ID, not by position, before writing to `REGISTRATIONS_DB`.
+
+Programs use `registrations_<slug>` by default. To avoid a collision
+before opening registration, set **Registration
+table suffix** (`registrationTableSuffix`) instead of changing the URL or
+creating a database. Use that suffix in place of the slug for exports.
+Changing it later selects a different table; it does not move existing rows.
+The first direct submission or code verification creates it automatically.
+The primary key is a non-null `TEXT` column. Other answers use nullable `TEXT` columns. Multiple selections
+share one column separated by line breaks. On the next submission a new ID
+adds a column; reordering or rewording a question does not. Removing a field
+leaves its column intact for historical reporting.
+Keep the slug stable, including after form changes.
+Only the temporary `registration_codes` table is shared across
+active events so Gmail limits apply across the whole account.
+
+To test with synthetic details locally, run `npx wrangler d1 migrations apply
+REGISTRATIONS_DB --local`, then `npm run build` and `npx wrangler pages dev dist`.
+The Astro dev server alone does not run Pages Functions.
+
+### Turnstile for registration
+
+Built-in forms run a managed Cloudflare Turnstile check after field validation,
+before each code send, resend or direct registration. The Pages Function checks
+the token with Siteverify before sending mail or writing an attendee record.
+Entering a code uses the existing one-time verification and attempt limits.
+External registration links are unaffected.
+
+Production uses the `akscusa.org` widget. Registration pages on the bare
+`akscusa-org-frontend.pages.dev` production hostname redirect to `akscusa.org`.
+Branch and deployment subdomains use the preview widget. Public sitekeys are in
+`app/features/registration/turnstile.ts`. Keep each matching private key in
+the encrypted Pages secret `TURNSTILE_SECRET_KEY` for that environment.
+When changing domains or widgets update the hostname configuration and
+public keys together. Deploy after saving the secrets. Missing credentials
+or a failed verification prevent submission.
+
+For localhost only, put Cloudflare's **always passes** [test secret](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+in the ignored `.dev.vars` as `TURNSTILE_SECRET_KEY` and restart Wrangler.
+The browser uses the matching public test sitekey on loopback. Never deploy
+test credentials. Local testing still needs a connection to Cloudflare;
+automated tests simulate the widget and Siteverify without live credentials.
+
+### Gmail setup for registration
+
+Use a dedicated AKSC sender. Only the organizer authorizes Gmail; visitors can
+register from any email provider.
+
+1. In [Google Cloud](https://console.cloud.google.com/), enable the Gmail API.
+   Configure Google Auth Platform branding and audience. Request only
+   `https://www.googleapis.com/auth/gmail.send`. For external apps in Testing,
+   add the sender as a test user. Testing refresh tokens normally expire after
+   seven days; configure the appropriate production or internal audience
+   before launch and complete Google's review if required.
+2. Create a **Web application** OAuth client. To use Google's
+   [OAuth Playground](https://developers.google.com/oauthplayground/), register
+   `https://developers.google.com/oauthplayground` as an authorized redirect URI.
+   In the Playground settings, select **Use your own OAuth credentials**, enter
+   the client ID and secret, and select offline access. Authorize only the
+   `gmail.send` scope above as the sender. Exchange the authorization code
+   and save the refresh token privately. Remove the Playground redirect URI
+   when done. Never use a Gmail password.
+3. In Cloudflare Pages **Settings → Variables and Secrets**, add encrypted
+   `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, and
+   `REGISTRATION_CODE_SECRET` (generate a separate random value with
+   `openssl rand -hex 32`). Never put these in `wrangler.jsonc`, Git, logs,
+   chat, or client code. Use separate test credentials for trusted previews
+   and local testing in the Git-ignored `.dev.vars` file. Do not supply
+   production credentials to preview builds.
+4. Apply the migrations below and restart Pages locally or redeploy the
+   configured environment. Missing credentials prevent new codes from being sent.
+   `npm test -- scripts/registrations/verification.test.mjs` exercises the flow
+   without Google credentials or real mail.
+
+Codes expire in ten minutes, allow five attempts and can be used once. A
+replacement supersedes the previous code only after Gmail accepts the send.
+Failed resends do not reset the previous code’s expiry or attempt count.
+Sends are limited to one per
+minute and five per hour per address, 30 per hour per client IP, and 400 per
+rolling day per database, including failed deliveries. These limits cover
+verification codes only. Each new verified registration also uses one confirmation
+email from the same Gmail quota. These limits do not
+reserve Gmail quota for other uses of the mailbox.
+
+`wrangler.jsonc` binds `REGISTRATIONS_DB` to `akscusa-registrations` in
+production and `akscusa-registrations-preview` in Pages previews. Restrict D1
+access to authorized organizers. For future schema changes, sign in with
+`npx wrangler login` and apply migrations to preview before production:
+
+```sh
+npx wrangler d1 migrations apply REGISTRATIONS_DB --env preview --remote
+npx wrangler d1 migrations apply REGISTRATIONS_DB --remote
+```
+
+### Export registration lists
+
+An organizer with D1 access can generate one private CSV per event with
+registrations. From the repository root, discover the event tables, then
+pipe the results directly to the exporter. The generated read-only query
+contains table and column names only, never attendee answers. Run both steps for each export:
+
+```sh
+query=$(npx wrangler d1 execute REGISTRATIONS_DB --remote --json \
+  --command="SELECT m.name, p.name AS column_name FROM sqlite_schema m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND m.name GLOB 'registrations_*' ORDER BY m.name,p.cid" \
+  | node scripts/registrations/prepare-export.ts) &&
+npx wrangler d1 execute REGISTRATIONS_DB --remote --json \
+  --command="$query" \
+  | npm run export:registrations
+```
+
+For just the symposium, append `-- --program=aksc-2027-winter-symposium` to the npm command.
+Use `--local` instead of `--remote` for local test data. Each run creates a
+fresh, Git-ignored `registration-exports/export-…/` directory containing
+`<event-slug>.csv` files with that event's questions and UTC timestamps.
+When questions change, each distinct field ID gets a column. Older requests
+with unverified email addresses are excluded. Requests without email are
+included with no verification timestamp.
+Share only with authorized organizers
+and delete the files when no longer needed. Do not publish them through Pages.
 
 ## Customer orders
 

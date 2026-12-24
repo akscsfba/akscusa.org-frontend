@@ -5,9 +5,19 @@ import type { AstroIntegration } from "astro";
 export function validateShortLinkPaths(
   rules: string,
   occupied: ReadonlySet<string>,
+  pages: ReadonlySet<string> = new Set(),
 ): void {
   for (const line of rules.trim().split("\n").filter(Boolean)) {
-    const code = line.split(" ")[0]!.replace(/^\/|\/$/g, "");
+    const [source, destination] = line.split(" ");
+    const code = source.replace(/^\/|\/$/g, "");
+    if (
+      destination.startsWith("/") &&
+      !pages.has(destination.split(/[?#]/)[0])
+    ) {
+      throw new Error(
+        `Short link /${code} points to ${destination}, which is not a published page. Check the address or mark the short link as a draft.`,
+      );
+    }
     if (occupied.has(code)) {
       throw new Error(
         `Short link /${code} conflicts with an existing site path. Choose another short code in the CMS.`,
@@ -37,7 +47,7 @@ export function shortLinks(): AstroIntegration {
           if (root && !root.startsWith("[")) routeRoots.add(root);
         }
       },
-      "astro:build:done": async ({ dir }) => {
+      "astro:build:done": async ({ dir, pages }) => {
         const output = await readdir(dir, { withFileTypes: true });
         const occupied = new Set([
           ...routeRoots,
@@ -48,7 +58,14 @@ export function shortLinks(): AstroIntegration {
           ),
         ]);
         const rules = await readFile(new URL("_redirects", dir), "utf8");
-        validateShortLinkPaths(rules, occupied);
+        const published = new Set(
+          pages.map(
+            ({ pathname }) =>
+              "/" + pathname.split("/").filter(Boolean).join("/") + "/",
+          ),
+        );
+        published.add("/");
+        validateShortLinkPaths(rules, occupied, published);
       },
     },
   };

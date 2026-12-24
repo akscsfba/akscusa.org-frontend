@@ -1,0 +1,177 @@
+---
+interface Props {
+  agendaHref: string;
+}
+
+const { agendaHref } = Astro.props;
+// Keep inserted content outside the Markdown typography, just before the linked heading.
+const body = (await Astro.slots.render("default")) ?? "";
+const beforeAgenda = await Astro.slots.render("before-agenda");
+const start = beforeAgenda?.trim()
+  ? body.indexOf(`<h2 id="${agendaHref.slice(1)}"`)
+  : -1;
+---
+
+{
+  start > 0 && (
+    <div class="programme flow-root" set:html={body.slice(0, start)} />
+  )
+}
+<Fragment set:html={beforeAgenda} />
+<div class="programme" set:html={start > 0 ? body.slice(start) : body} />
+
+<script>
+  import "~/features/programs/agenda-images";
+</script>
+
+<style>
+  .programme {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+
+  .programme :global(> p:has(> img)) {
+    isolation: isolate;
+    background: var(--color-ambedkar-100);
+    font: 0.875rem/1.5 var(--font-sans);
+    color: var(--color-ambedkar-800);
+  }
+
+  .programme :global(> p > img) {
+    filter: grayscale(1) contrast(1.08);
+    mix-blend-mode: multiply;
+  }
+
+  .programme :global(> p > img + em) {
+    display: block;
+    background: var(--color-mist);
+    padding-top: 0.75rem;
+  }
+
+  @container (min-width: 44em) {
+    .programme :global(> p:has(> img)) {
+      float: inline-end;
+      width: 40%;
+      margin-inline-start: 3rem;
+    }
+  }
+
+  .programme :global(> p) {
+    max-width: 58ch;
+    margin-bottom: 1.25rem;
+    font: 1.25rem/1.6 var(--font-serif);
+  }
+
+  .programme :global(h2) {
+    clear: both;
+    padding-block: 3rem 1.5rem;
+    scroll-margin-top: 6rem;
+    font: 700 clamp(2rem, 5vw, 3.5rem)/1.05 var(--font-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .programme :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding-block: 1.75rem;
+    color: var(--color-ambedkar-800);
+  }
+
+  .programme :global(li + li) {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .programme :global(li > p:first-child) {
+    grid-column: 1 / -1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent-700);
+  }
+
+  .programme :global(h3) {
+    font: 650 clamp(1.25rem, 2.3vw, 1.75rem)/1.4 var(--font-display);
+    letter-spacing: var(--tracking-title);
+    color: var(--color-ambedkar-950);
+    text-wrap: pretty;
+  }
+
+  .programme :global(li > p:has(img)) {
+    max-width: 6.5rem;
+    align-self: start;
+  }
+
+  .programme :global(li img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .programme :global([data-poster-open]) {
+    position: relative;
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .programme :global(.poster__zoom) {
+    position: absolute;
+    inset-block-end: 0.25rem;
+    inset-inline-end: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    opacity: 1;
+  }
+
+  .programme :global(li > :last-child) {
+    grid-column: 1 / -1;
+  }
+
+  .programme :global(li > p:has(img) + h3) {
+    align-self: end;
+  }
+
+  .programme :global(li > h3 + p) {
+    font: 1.125rem/1.4 var(--font-serif);
+  }
+
+  /* Let the text size and available column width determine when a cover fits. */
+  @container (min-width: 17em) {
+    .programme :global(li) {
+      grid-template-columns: clamp(4.25rem, 18cqi, 6.5rem) minmax(0, 1fr);
+    }
+
+    .programme :global(li > p:has(img)) {
+      grid-row: span 2;
+    }
+  }
+
+  @container (min-width: 44em) {
+    .programme :global(li) {
+      grid-template-columns: minmax(11rem, 1fr) 6.5rem minmax(0, 3fr);
+      column-gap: 2rem;
+    }
+
+    .programme :global(li > p:first-child) {
+      grid-column: 1;
+    }
+
+    .programme :global(li > :last-child) {
+      grid-column: 2 / -1;
+    }
+
+    .programme :global(li > p:has(img)) {
+      grid-column: 2;
+    }
+
+    .programme :global(li > p:last-child),
+    .programme :global(li > h3 + p),
+    .programme :global(li > p:has(img) + h3) {
+      grid-column: 3;
+    }
+  }
+
+  @container (min-width: 60em) {
+    .programme :global(h3) {
+      line-height: 1.2;
+    }
+  }
+</style>

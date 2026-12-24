@@ -9,6 +9,9 @@
 import { z } from "astro/zod";
 
 import { isValidIsbn13, normalizeIsbn } from "~/features/books/isbn";
+import { cmsSlug } from "./cms-slug";
+
+export { cmsSlug };
 
 // Structured records edited through the CMS, unlike the static copy above.
 //
@@ -38,17 +41,8 @@ export const optionalUrl = optionalCmsField(z.url());
 
 const webUrl = z.url({ protocol: /^https?$/ });
 
-// Sveltia's ASCII slugger keeps underscores and tildes. Astro's default
-// Markdown slugger does not keep all the same characters. Media-owning entries
-// use <slug>/index.md, while vocabularies use <slug>.md; neither ID should pass
-// through a second slugger.
-export const cmsSlug = z
-  .string()
-  .regex(
-    /^[a-z0-9_~-]+$/,
-    "Use a lowercase ASCII filename with letters, numbers, hyphens, underscores or tildes.",
-  );
-
+// Media-owning entries use <slug>/index.md, while vocabularies use <slug>.md;
+// neither ID should pass through a second slugger.
 export function cmsEntryId({ entry }: { entry: string }): string {
   return cmsSlug.parse(entry.replace(/(?:\/index)?\.md$/, ""));
 }

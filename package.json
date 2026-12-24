@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#functions/*": "./functions/*.ts",
+    "#cms-slug": "./app/schemas/cms-slug.ts",
+    "#registration-column": "./app/schemas/registration-column.ts",
     "#content-media": "./app/lib/content-media.ts"
   },
   "version": "0.1.0",
@@ -24,6 +27,7 @@
     "generate-types": "wrangler types",
     "generate:emblem": "node scripts/generate-emblem.mjs",
     "generate:favicon": "node scripts/generate-favicon.mjs",
+    "export:registrations": "node scripts/registrations/export.ts",
     "verify:pages": "node scripts/verify-pages.mjs",
     "verify:links": "node scripts/verify-links.mjs --strict",
     "deploy:pages": "wrangler pages deploy dist",
@@ -36,6 +40,8 @@
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
+    "@starwind-ui/astro": "^1.6.0",
+    "@tabler/icons": "^3.61.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.2.8",
     "graphql": "^16.11.0",

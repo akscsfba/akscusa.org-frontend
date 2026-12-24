@@ -144,9 +144,14 @@ test("posters enlarge in place and return focus on dismissal", async ({
   const dialog = page.locator(".poster-viewer");
   await expect(dialog).toBeVisible();
   await expect(page.locator(".poster-viewer__close")).toBeFocused();
+  const scrollPosition = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 600);
+  await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
+  await expect(opener).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollPosition);
   await opener.click();
   await page.mouse.click(2, 300);
   await expect(dialog).toBeHidden();

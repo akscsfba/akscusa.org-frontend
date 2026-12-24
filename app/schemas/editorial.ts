@@ -9,6 +9,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { registrationSettings } from "./registration";
 
 import {
   conferenceFormatIds,
@@ -22,6 +23,7 @@ import {
   cmsSlug,
   editorialBase,
   linkSchema,
+  localImageSchema,
   optionalCmsField,
   optionalCmsList,
   optionalEditorialImage,
@@ -145,8 +147,9 @@ export const programs = defineCollection({
     pattern: "**/*.md",
     generateId: cmsEntryId,
   }),
-  schema: z.object({
+  schema: registrationSettings.safeExtend({
     ...editorialBase,
+    heroImage: optionalCmsField(localImageSchema("programs")),
     kind: z.enum(programKindIds),
     status: z.enum(programStatusIds),
     /** Time or range as published, retained separately from the calendar day. */
@@ -159,7 +162,6 @@ export const programs = defineCollection({
      * record does not identify its organisers.
      */
     organisers: optionalCmsList(z.array(z.string()).default([])),
-    registrationUrl: optionalUrl,
     posters: posterListSchema("programs"),
     resources: optionalCmsList(z.array(linkSchema).default([])),
   }),

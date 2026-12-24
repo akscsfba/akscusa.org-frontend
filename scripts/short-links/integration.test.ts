@@ -3,6 +3,19 @@ import { describe, expect, it } from "vitest";
 import { validateShortLinkPaths } from "./integration";
 
 describe("short-link build checks", () => {
+  it("allows links to published pages but not missing or draft pages", () => {
+    const rule = "/talk /conferences/annual/#register 302";
+    expect(() =>
+      validateShortLinkPaths(
+        rule,
+        new Set(),
+        new Set(["/conferences/annual/"]),
+      ),
+    ).not.toThrow();
+    expect(() => validateShortLinkPaths(rule, new Set())).toThrow(
+      "not a published page",
+    );
+  });
   it("allows unused root paths", () => {
     expect(() =>
       validateShortLinkPaths(

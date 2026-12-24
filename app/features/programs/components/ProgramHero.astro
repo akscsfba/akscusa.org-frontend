@@ -1,0 +1,95 @@
+---
+import EntryHeader from "~/components/ui/EntryHeader.astro";
+import EventDetails from "~/components/ui/EventDetails.astro";
+import Container from "~/components/ui/Container.astro";
+import Poster from "~/components/ui/Poster.astro";
+import type { ProgramPoster } from "~/features/editorial/presenters";
+import type { ProgramHeader } from "~/features/programs/presenters";
+import ResponsiveImage from "~/components/ui/ResponsiveImage.astro";
+
+interface Props {
+  header: ProgramHeader;
+  image: NonNullable<ProgramHeader["heroImage"]>;
+  flyer?: ProgramPoster;
+  title: string;
+  summary: string;
+}
+
+const { title, summary, header, image, flyer } = Astro.props;
+const imageClass =
+  "absolute inset-0 size-full object-cover object-[68%_24%] mix-blend-multiply duotone-light";
+---
+
+<div class="relative isolate bg-ambedkar-50">
+  <Container
+    class:list={[
+      "pt-2 pb-9 lg:pt-4 lg:pb-14",
+      flyer &&
+        "md:grid md:grid-cols-[minmax(0,9fr)_minmax(0,10fr)] md:grid-rows-[auto_1fr] md:gap-x-8 lg:gap-x-14",
+    ]}
+  >
+    <div class={flyer ? "md:col-start-2" : "md:ms-auto md:w-[56%] lg:w-[55%]"}>
+      <EntryHeader
+        eyebrow="Program"
+        title={title}
+        backHref="/programs/"
+        backLabel="Programs"
+      />
+    </div>
+    {
+      flyer && (
+        <Poster
+          {...flyer}
+          loading="eager"
+          class="mx-auto mt-6 w-full max-w-lg border-0 p-0 md:col-start-1 md:row-span-2 md:row-start-1 md:mt-0 md:self-center"
+        />
+      )
+    }
+    <div class={flyer ? "md:col-start-2" : "md:ms-auto md:w-[56%] lg:w-[55%]"}>
+      <p class="mt-5 max-w-xl font-serif text-2xl leading-snug">{summary}</p>
+      <EventDetails
+        date={header.date}
+        schedule={header.schedule}
+        location={header.location}
+      />
+      {
+        header.registrationNote && (
+          <p data-registration-notice class="mt-5 font-medium">
+            {header.registrationNote}
+          </p>
+        )
+      }
+      <div class="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
+        {
+          header.registration && (
+            <a href={header.registration.href} class="btn btn-primary">
+              Register
+            </a>
+          )
+        }
+        {
+          header.agendaHref && (
+            <a
+              href={header.agendaHref}
+              class="link-underline inline-flex min-h-11 items-center font-display font-semibold text-ambedkar-700"
+            >
+              View schedule
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </Container>
+  {
+    !flyer && (
+      <div class="relative isolate mx-auto h-[clamp(18rem,82vw,30rem)] max-w-3xl overflow-hidden bg-ambedkar-300 md:absolute md:inset-y-0 md:right-[58%] md:h-full md:w-[42%] md:[mask-image:linear-gradient(to_right,black_80%,transparent)] lg:right-[calc(50%+6rem)] lg:w-[calc(50%-6rem)]">
+        <ResponsiveImage
+          {...image}
+          sizes="(min-width: 768px) 45vw, 100vw"
+          loading="eager"
+          class={imageClass}
+        />
+      </div>
+    )
+  }
+</div>
