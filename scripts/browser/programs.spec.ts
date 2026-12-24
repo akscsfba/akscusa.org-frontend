@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { PublishedForm } from "~/features/registration/manifest";
+import { formatPacificTime } from "~/lib/dates";
 import { accessibilityFailures, expect, test, visit } from "./fixtures";
 
 const answers = {
@@ -12,7 +13,18 @@ const answers = {
 };
 const symposiumId = "aksc-2027-winter-symposium";
 const symposiumPath = "/programs/jan-2027-symposium/";
-const closesAt = Date.parse("2027-01-23T17:30:00Z");
+
+async function beforeDeadline(page: Page) {
+  const forms = await page.request.get("/program-registration.json");
+  const events: Record<string, PublishedForm> = await forms.json();
+  const event = events[symposiumId];
+  expect(event).toMatchObject({
+    path: symposiumPath,
+    closesAt: expect.any(Number),
+  });
+  await page.clock.setFixedTime(new Date(event.closesAt - 60_000));
+  return event;
+}
 
 async function expectStatusInView(page: Page) {
   const status = page.locator("#registration-status");
@@ -32,7 +44,7 @@ async function expectStatusInView(page: Page) {
 test("the first referral choice stays clickable over the sticky header", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date(closesAt - 60_000));
+  await beforeDeadline(page);
   await visit(page, symposiumPath);
   const referral = page.getByLabel("How did you hear about this event?");
   for (const width of [390, 1366]) {
@@ -51,7 +63,7 @@ test("the first referral choice stays clickable over the sticky header", async (
 test("a dropdown near the bottom shows a full choice at 200% text", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date(closesAt - 60_000));
+  await beforeDeadline(page);
   await visit(page, symposiumPath);
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "200%";
@@ -185,13 +197,7 @@ test("Registration recovers after losing the verification response", ({
 }) => register(page, true));
 
 async function register(page: Page, lostResponse: boolean) {
-  const forms = await page.request.get("/program-registration.json");
-  const events: Record<string, PublishedForm> = await forms.json();
-  const event = events[symposiumId];
-  expect(event).toMatchObject({
-    path: symposiumPath,
-    closesAt,
-  });
+  const event = await beforeDeadline(page);
   expect(event.questions.filter((q) => q.required).map((q) => q.key)).toEqual([
     "name",
     "email",
@@ -207,7 +213,6 @@ async function register(page: Page, lostResponse: boolean) {
       "Conclusion",
     ]),
   );
-  await page.clock.setFixedTime(new Date(event.closesAt - 60_000));
   await visit(page, "/programs/");
   await page.locator(`a[href="${symposiumPath}"]`).first().click();
   await page
@@ -248,7 +253,7 @@ async function register(page: Page, lostResponse: boolean) {
   await page.locator('article a[href="#register"]').click();
   await expect(page.locator("#program-registration")).toBeInViewport();
   await expect(page.locator("#program-registration time")).toContainText(
-    "9:30 AM PST",
+    formatPacificTime(new Date(event.closesAt)),
   );
   expect(await accessibilityFailures(page)).toEqual([]);
 

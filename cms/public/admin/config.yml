@@ -559,7 +559,7 @@ collections:
         default: ""
         input_timezone: America/Los_Angeles
         output_utc: true
-        hint: Set a deadline to accept registrations on this site for an upcoming event. Leave the external URL blank.
+        hint: Enter a Pacific date and time to enable registration here. Visitors must finish registration, including email verification, before this deadline. Leave the external URL blank.
       - name: registrationTableSuffix
         label: Registration table suffix
         widget: string

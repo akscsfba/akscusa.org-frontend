@@ -3,7 +3,7 @@ title: "AKSC 2027 Winter Symposium"
 date: "2027-01-23"
 kind: "event"
 status: "scheduled"
-registrationClosesAt: "2027-01-23T17:30:00Z"
+registrationClosesAt: "2027-01-23T02:00:00Z"
 registrationTableSuffix: "aksc-2027-winter-symposium"
 registrationNote: |-
   Free and open to all. Seats are limited, so please register in advance.
