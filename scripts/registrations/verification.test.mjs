@@ -177,7 +177,7 @@ async function submit(fields, overrides = {}) {
             },
           }),
       },
-      REGISTRATION_CODE_SECRET: "test-only".repeat(5),
+      REGISTRATION_HMAC_KEY: "test-only".repeat(5),
       GMAIL_CLIENT_ID: "test",
       GMAIL_CLIENT_SECRET: "test",
       GMAIL_REFRESH_TOKEN: "test",

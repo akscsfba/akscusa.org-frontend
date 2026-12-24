@@ -947,8 +947,11 @@ register from any email provider.
    when done. Never use a Gmail password.
 3. In Cloudflare Pages **Settings → Variables and Secrets**, add encrypted
    `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, and
-   `REGISTRATION_CODE_SECRET` (generate a separate random value with
-   `openssl rand -hex 32`). Never put these in `wrangler.jsonc`, Git, logs,
+   `REGISTRATION_HMAC_KEY`. The registration key is independent of Gmail. It
+   protects verification codes, rate-limit identifiers and retry fingerprints.
+   Generate a separate key per environment with `openssl rand -hex 32`.
+   When renaming `REGISTRATION_CODE_SECRET`, keep its existing value so pending
+   codes and rate limits remain valid. Never put secrets in `wrangler.jsonc`, Git, logs,
    chat, or client code. Use separate test credentials for trusted previews
    and local testing in the Git-ignored `.dev.vars` file. Do not supply
    production credentials to preview builds.

@@ -13,7 +13,7 @@ import { checkTurnstile } from "#functions/_lib/turnstile";
 
 interface RegistrationEnv extends GmailEnv {
   REGISTRATIONS_DB?: D1Database;
-  REGISTRATION_CODE_SECRET?: string;
+  REGISTRATION_HMAC_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   ASSETS: { fetch: typeof fetch };
 }
@@ -101,14 +101,11 @@ export const onRequest: PagesFunction<RegistrationEnv> = async ({
       return reply(204);
     }
     if (action !== "send" && action !== "verify") return reply(400);
-    if (
-      !env.REGISTRATION_CODE_SECRET ||
-      env.REGISTRATION_CODE_SECRET.length < 32
-    )
-      return reply(503);
+    const hmacKey = env.REGISTRATION_HMAC_KEY;
+    if (!hmacKey || hmacKey.length < 32) return reply(503);
     const codes = await registrationCodes(
       env.REGISTRATIONS_DB,
-      env.REGISTRATION_CODE_SECRET,
+      hmacKey,
       program,
       email,
     );
