@@ -639,7 +639,8 @@ to `wrangler.jsonc`, CMS configuration, or client-side code.
 validates the initiating site and popup message origin before releasing a token.
 Use the canonical domain for OAuth, not a Pages preview URL or local dev server.
 `_routes.json` limits function invocations to `/auth`, `/callback`, `/workspace`,
-and `/workspace/*`; other pages retain static-serving behavior. The gateway
+`/workspace/*`, `/api/program-registration`, `/api/auth/*`, `/api/organizers/`
+and `/api/registrations/*`; other pages retain static-serving behavior. The gateway
 reads the repository from the build-generated `/admin/workspace.json` through
 the Pages `ASSETS` binding, not from caller input. `CMS_REPO` remains a build
 setting, and an unset placeholder refuses workspace operations.
@@ -909,8 +910,8 @@ share one column separated by line breaks. On the next submission a new ID
 adds a column; reordering or rewording a question does not. Removing a field
 leaves its column intact for historical reporting.
 Keep the slug stable, including after form changes.
-Only the temporary `registration_codes` table is shared across
-active events so Gmail limits apply across the whole account.
+The temporary `registration_codes` table is shared across active events
+so Gmail limits apply across the whole account.
 
 To test with synthetic details locally, run `npx wrangler d1 migrations apply
 REGISTRATIONS_DB --local`, then `npm run build` and `npx wrangler pages dev dist`.
@@ -992,6 +993,41 @@ access to authorized organizers. For future schema changes, sign in with
 npx wrangler d1 migrations apply REGISTRATIONS_DB --env preview --remote
 npx wrangler d1 migrations apply REGISTRATIONS_DB --remote
 ```
+
+### Organizer dashboard
+
+`https://akscusa.org/registrations/` is a static shell, not a CMS collection.
+Only the Pages Functions return private data. They check the current D1
+permissions on every request, independently of CMS and repository access.
+Attendees do not need a GitHub account.
+
+1. Apply the migrations above, including `0004_organizers.sql`.
+2. Register a **separate GitHub OAuth App** for AKSC Organizers. Set the homepage
+   to `https://akscusa.org/registrations/` and the callback to
+   `https://akscusa.org/api/auth/github/callback`. No repository scopes are needed.
+   Set `ORGANIZER_CLIENT_ID` and `ORGANIZER_CLIENT_SECRET` as encrypted Pages
+   production secrets before deploying. Do not reuse the CMS app.
+3. Confirm the first admin's identity and look up their permanent numeric ID with
+   `gh api users/USERNAME --jq '{id,login}'`. In the production registrations
+   D1 console, substitute the actual values in this statement:
+
+   ```sql
+   INSERT INTO organizers (github_id, github_login, role)
+   VALUES (<numeric ID>, '<GitHub login>', 'admin');
+   ```
+
+4. Sign in and open **Manage access**. Find an account by username, verify
+   the linked profile and ID, then select its events or grant admin access.
+   Admins see all events and can manage other accounts, not their own.
+   Revoking a user removes their assignments and sessions immediately.
+   Sessions expire after eight hours. Only a digest of the session cookie is
+   stored, not the GitHub token.
+
+The list includes published forms before the first signup, plus stored events
+after registration closes. Archived tables use their suffix and column IDs
+when labels are no longer published. Never reuse a suffix for another event:
+it identifies both the saved answers and the access grants. Direct D1 access
+bypasses these restrictions and should be limited to trusted operators.
 
 ### Export registration lists
 

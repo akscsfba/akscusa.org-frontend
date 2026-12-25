@@ -5,6 +5,9 @@
     "/callback",
     "/workspace",
     "/workspace/*",
+    "/api/auth/*",
+    "/api/organizers/",
+    "/api/registrations/*",
     "/api/program-registration"
   ],
   "exclude": []

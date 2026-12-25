@@ -37,6 +37,7 @@ const routes = new Map([
   ["/donate/", "Donate"],
   [magazinePath, "AKSC 10th Year Magazine"],
   ["/admin/", "Your editorial workspace"],
+  ["/registrations/", 'name="robots" content="noindex"'],
   [
     "/admin/config.yml",
     await readFile(
@@ -236,10 +237,11 @@ try {
   if (listed.has("/anti-caste-helpline/")) {
     throw new Error("The sitemap still lists the retired helpline route.");
   }
+  const isPrivate = (path) => /^\/(admin|registrations)(?:\/|$)/.test(path);
   for (const page of inventory.pages) {
     if (
       page.file === "404.html" ||
-      page.file.startsWith("admin/") ||
+      isPrivate(page.route) ||
       page.route === documentPath
     )
       continue;
@@ -264,7 +266,7 @@ try {
   }
 
   for (const path of ["/", ...routes.keys()].filter(
-    (path) => path.endsWith("/") && !path.startsWith("/admin"),
+    (path) => path.endsWith("/") && !isPrivate(path),
   )) {
     if (!listed.has(path)) {
       throw new Error(
@@ -273,10 +275,9 @@ try {
     }
   }
 
-  // The CMS is a single-page app behind GitHub sign-in, so indexing it would
-  // put a sign-in wall in search results.
-  if ([...listed].some((path) => path.startsWith("/admin"))) {
-    throw new Error(`${indexed} lists the CMS.`);
+  for (const path of listed) {
+    if (isPrivate(path))
+      throw new Error(`${indexed} lists private route ${path}.`);
   }
 
   const robots = await readText("/robots.txt");
