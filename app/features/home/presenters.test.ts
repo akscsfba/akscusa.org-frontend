@@ -93,9 +93,21 @@ describe("spotlight", () => {
   it("keeps a multi-day conference current on its last UTC day", () => {
     const active = conference("active", "2026-09-04", {
       endDate: new Date("2026-09-05"),
-      registrationUrl: "https://example.org/conference",
+      registration: "partner",
     });
-    expect(spotlight([active], [program("next", "2026-09-20")])).toMatchObject({
+    const registrations = new Map([
+      [
+        "partner",
+        {
+          title: "Partner",
+          draft: false,
+          registrationUrl: "https://example.org/conference",
+        },
+      ],
+    ]);
+    expect(
+      spotlight([active], [program("next", "2026-09-20")], registrations),
+    ).toMatchObject({
       id: "active",
       upcoming: true,
       registrationUrl: "https://example.org/conference",

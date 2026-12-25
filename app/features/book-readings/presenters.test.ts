@@ -54,22 +54,14 @@ describe("reading participation", () => {
     });
   });
 
-  it("retains past session links without inviting attendance at a past event", () => {
+  it("omits participation links from past readings", () => {
     const past = reading("past", "2026-09-04T19:00:00-07:00", {
       registrationUrl: "https://bit.ly/akscrnd",
     });
-    expect(nextSession(past)).toMatchObject({
-      upcoming: false,
-      participation: {
-        label: "Session participation link",
-        href: "https://bit.ly/akscrnd",
-      },
-    });
-    expect(bookReadingDetails(past)).toContainEqual({
-      term: "Participation",
-      description: "Session participation link",
-      href: "https://bit.ly/akscrnd",
-    });
+    expect(nextSession(past).participation).toBeUndefined();
+    expect(bookReadingDetails(past).map(({ term }) => term)).not.toContain(
+      "Participation",
+    );
   });
 
   it("does not invent a link or a venue when none is provided", () => {

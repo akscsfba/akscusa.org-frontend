@@ -1,4 +1,5 @@
 import { expect, publishedPaths, test, visit } from "./fixtures";
+import { pagesURL } from "./servers";
 
 test("reading overview shows the Saturday schedule and online join link without a shared venue", async ({
   page,
@@ -35,7 +36,7 @@ test("reading overview shows the Saturday schedule and online join link without 
       ),
     ).toBe(true);
   }
-  const response = await page.request.get("/join-reading", {
+  const response = await page.request.get(`${pagesURL}/join-reading`, {
     maxRedirects: 0,
   });
   expect(response.status()).toBe(302);

@@ -22,8 +22,6 @@ _“The struggle and liberation of one oppressed group are tightly coupled with 
 
 ## AKSC Annual Conference 2018
 
-[![register-now-button-transparent](/media/conferences/aksc-1st-annual-conference-2018/register-now-button-transparent.png)](https://tinyurl.com/ClickAKSC2018)
-
 ### Saturday Sep 8, 2018 – 9:00 AM to 6:00 PM
 
 ### “Odd Fellows Cupertino 70”
@@ -106,18 +104,6 @@ This slideshow requires JavaScript.
 
 ---
 
-**Reserve seat for you and/or for your group**
-
-[![register-now-button-transparent](/media/conferences/aksc-1st-annual-conference-2018/register-now-button-transparent.png)](https://akscsfba.wixsite.com/aksc-conf-2018-reg/events/aksc-annual-conference-2018-event-registration)
-
----
-
-![aksc-annual-conference-2018-QR-code](/media/conferences/aksc-1st-annual-conference-2018/aksc-annual-conference-2018-qr-code.png)
-
-Web URL: /conferences/aksc-1st-annual-conference-2018/
-
----
-
 [![Conf-Schedule-Button](/media/conferences/aksc-1st-annual-conference-2018/conf-schedule-button.png)](/conferences/aksc-1st-annual-conference-2018/)
 
 ---
@@ -138,8 +124,6 @@ Phone: 831-200-3282, 415-683-0525 and 408-307-8913
 
 Thank you for all your overwhelming support for AKSC activities and programs for the past two years. We hold an annual conference to debate and discuss and formulate the right strategy and tactics to advance our program in the coming years.
 
-### [AKSC Annual Conference 2018 Registration Page](/conferences/aksc-1st-annual-conference-2018/)
-
 This conference is taking place against a very important backdrop. While the right-wing forces across the globe, and especially in the United States and in India, are growing bolder and stronger, there is also a strong resistance growing against them. In the USA anti-fascist and anti big corporate monopolies especially in banking & insurance and health care with the slogan of ‘free health care and free education to all’ are challenging the ideological bankruptcy within the Democratic Party. This has led to the rise of young [progressive democratic socialists](https://www.nytimes.com/2018/06/30/opinion/democratic-socialists-progressive-democratic-party-trump.html) such as **Alexandria Ocasio-Cortez** (28), **Summer Lee** (30), and **Sara Innamorato** (32) and others who are supported and endorsed by [Democratic Socialists of America](https://www.dsausa.org/). Democrats who defy corporate money organize themselves as [Justice Democrats](https://www.justicedemocrats.com/home).
 
 In India, seat sharing arrangements of secular and progressive parties in by-elections has defeated RSS/BJP in [Kairana](http://eci.nic.in/eci_main1/ByeElec2018/Results/02-Kairana(PC)-UttarPradesh.pdf), [Gorakhpur](http://eci.nic.in/eci_main1/ByeElec2018/Results/64-Gorakhpur-UP.pdf) and [Phulpur](http://eci.nic.in/eci_main1/ByeElec2018/Results/51-Phulpur(PC)-UP.pdf) parliamentary seats and [Noorpur](http://eci.nic.in/eci_main1/ByeElec2018/Results/24-Noorpur(AC)-UP.pdf) assembly seat in Uttar Pradesh. RSS/BJP is NOT able to gain a single parliamentary seat in [27 by-elections held since 2014 across 15 states](https://thewire.in/politics/in-27-by-elections-across-15-states-since-2014-story-of-bjp-decline-writ-large) while it has lost 9 seats. The RSS/BJP’s vote share too has decreased.
@@ -159,8 +143,6 @@ Email: akscsfba@gmail.com
 Call: 831-200-3282 , 415-683-0525 and 408-307-8913
 
 Speaker and Session page: [AKSC Annual Conference 2018](/conferences/aksc-1st-annual-conference-2018/)
-
-Conference Registration page: [https://akscsfba.wixsite.com/aksc-conf-2018-reg](https://akscsfba.wixsite.com/aksc-conf-2018-reg)
 
 ---
 
@@ -208,7 +190,6 @@ You may choose to donate to our conference using any one of method listed below:
 - [AKSC Conference 2018 Home](/conferences/aksc-1st-annual-conference-2018/)
 - [Invitation](/conferences/aksc-1st-annual-conference-2018/)
 - [Conference Speakers and Session](/conferences/aksc-1st-annual-conference-2018/)
-- [Conference RSVP/Registration](https://tinyurl.com/ClickAKSC2018)
 
 Thank you for your contribution!
 

@@ -47,7 +47,7 @@ const editorial = {
 
 describe("CMS collection schemas", () => {
   it("assigns the same filename ID policy to every CMS loader", () => {
-    expect(loaderIds.size).toBe(14);
+    expect(loaderIds.size).toBe(15);
     for (const [base, generateId] of loaderIds) {
       expect(generateId, base).toBe(cmsEntryId);
       expect(generateId?.({ entry: "reading_group-~-notes.md" })).toBe(

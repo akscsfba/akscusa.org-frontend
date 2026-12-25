@@ -5,7 +5,6 @@ edition: 6
 format: "in-person"
 theme: "Forging Indian Diasporic Solidarity: Confronting Oppression Within"
 summary: "The sixth annual conference asks how to create the conditions for anti-caste speech and action in mainstream spaces, and celebrates recent legal victories in anti-caste litigation in the USA."
-registrationUrl: "https://bit.ly/aksc2025conf"
 topics:
   - "solidarity"
   - "caste-discrimination"

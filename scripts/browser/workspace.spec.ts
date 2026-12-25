@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, accessibilityFailures } from "./fixtures";
+import { pagesURL } from "./servers";
 import { handleGitHubAuth } from "../../functions/_lib/github-oauth";
 import {
   installWorkspaceGateway,
@@ -410,7 +411,7 @@ test("workspace Pages routes fail closed outside the canonical host", async ({
   request,
 }) => {
   for (const path of ["/workspace", "/workspace/git/batch-0/api/v3/user"]) {
-    const response = await request.get(path);
+    const response = await request.get(`${pagesURL}${path}`);
     expect(response.status()).toBe(403);
     expect(response.headers()["cache-control"]).toBe("no-store");
     expect(await response.text()).toContain("canonical");

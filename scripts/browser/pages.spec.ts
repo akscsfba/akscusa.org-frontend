@@ -27,55 +27,50 @@ test("helpline uses its new route at every screen size", async ({ page }) => {
   }
 });
 
-for (const width of [320, 375, 768, 1440]) {
-  test(`published layouts fit at ${width}px`, async ({ page, browserName }) => {
-    test.setTimeout(120_000);
-    const paths = await publishedPaths(page);
-    const inspected =
-      browserName === "chromium" ? paths : representativePaths(paths);
-    await page.setViewportSize({ width, height: 900 });
+test.describe("published pages", () => {
+  test.describe.configure({ mode: "parallel" });
 
-    for (const path of inspected) {
-      await visit(page, path);
-      await expect.soft(page.locator("main"), path).toHaveCount(1);
-      await expect.soft(page.locator("h1"), path).toHaveCount(1);
-      const layout = await page.evaluate(() => {
-        const ids = [...document.querySelectorAll("[id]")].map(
-          (element) => element.id,
-        );
-        return {
-          width: document.documentElement.clientWidth,
-          scrollWidth: document.documentElement.scrollWidth,
-          duplicateIds: ids.filter((id, index) => ids.indexOf(id) !== index),
-        };
-      });
-      expect
-        .soft(layout.scrollWidth, path)
-        .toBeLessThanOrEqual(layout.width + 1);
-      expect.soft(layout.duplicateIds, path).toEqual([]);
-    }
-  });
-}
+  // Start the two more expensive widths first so neither worker waits at the end.
+  for (const width of [1440, 320, 375, 768]) {
+    const audit = width === 320 || width === 1440;
+    test(`layout${audit ? " and accessibility" : ""} at ${width}px`, async ({
+      page,
+      browserName,
+    }) => {
+      test.setTimeout(audit ? 240_000 : 120_000);
+      const paths = await publishedPaths(page);
+      const representatives = new Set(representativePaths(paths));
+      const inspected = browserName === "chromium" ? paths : representatives;
+      await page.setViewportSize({ width, height: 900 });
 
-for (const width of [320, 1440]) {
-  test(`published pages meet automated accessibility rules at ${width}px`, async ({
-    page,
-    browserName,
-  }) => {
-    test.setTimeout(180_000);
-    const paths = await publishedPaths(page);
-    const inspected =
-      width === 1440 && browserName === "chromium"
-        ? paths
-        : representativePaths(paths);
-    await page.setViewportSize({ width, height: 900 });
-
-    for (const path of inspected) {
-      await visit(page, path);
-      expect.soft(await accessibilityFailures(page), path).toEqual([]);
-    }
-  });
-}
+      for (const path of inspected) {
+        await visit(page, path);
+        const layout = await page.evaluate(() => {
+          const ids = [...document.querySelectorAll("[id]")].map(
+            (element) => element.id,
+          );
+          return {
+            mains: document.querySelectorAll("main").length,
+            headings: document.querySelectorAll("h1").length,
+            width: document.documentElement.clientWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+            duplicateIds: ids.filter((id, index) => ids.indexOf(id) !== index),
+          };
+        });
+        expect.soft(layout.mains, path).toBe(1);
+        expect.soft(layout.headings, path).toBe(1);
+        expect
+          .soft(layout.scrollWidth, path)
+          .toBeLessThanOrEqual(layout.width + 1);
+        expect.soft(layout.duplicateIds, path).toEqual([]);
+        // Run axe after measuring the untouched page, without a second navigation.
+        if (width === 1440 || (width === 320 && representatives.has(path))) {
+          expect.soft(await accessibilityFailures(page), path).toEqual([]);
+        }
+      }
+    });
+  }
+});
 
 test("representative pages reflow with 200 percent text", async ({ page }) => {
   test.setTimeout(90_000);

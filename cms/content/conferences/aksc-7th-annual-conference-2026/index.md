@@ -59,15 +59,11 @@ Participants are encouraged to present work-in-progress, hypotheses and/or resul
 - Deadline: **5:00 PM PST, September 1, 2026**
 - Email: [akscsfba@gmail.com](mailto:akscsfba@gmail.com)
 
-All presenters should register for the conference. Registration information is being confirmed.
-
 ## Discounts and meals
 
 - Attendees aged 20 or younger: 100% discount
 - Undergraduate, master's, and PhD students: 50% discount
 - Lunch and dinner are included in the registration fee
-
-Email [akscsfba@gmail.com](mailto:akscsfba@gmail.com) for discount codes.
 
 ## Programme
 

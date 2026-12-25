@@ -5,7 +5,6 @@ edition: 5
 format: "in-person"
 location: "20589 Homestead Rd, Cupertino, CA 95014"
 summary: "The fifth annual conference met in Cupertino and adopted two resolutions: condemning the Fremont and Cupertino city council resolutions, and urging institutions to educate their HR departments on Hindu supremacy."
-registrationUrl: "https://bit.ly/aksc2024conf"
 topics:
   - "hindutva"
   - "workplace"
@@ -16,9 +15,8 @@ draft: false
 
 [![AKSC Conference 2024](/media/conferences/aksc-5th-annual-conference-2024/aksc-conference-2024.jpg)](https://bit.ly/aksc2024conf)
 
-**RSVP TODAY\
-Sat Sep 7, 2024 9:30am-5:30pm PDT\
-Visit [https://bit.ly/aksc2024conf](https://bit.ly/aksc2024conf) for conference detail, speakers & [RSVP](https://bit.ly/aksc2024)\
+**Sat Sep 7, 2024 9:30am-5:30pm PDT\
+Visit [https://bit.ly/aksc2024conf](https://bit.ly/aksc2024conf) for conference details and speakers.\
 Venue: 20589 Homestead Rd, Cupertino, CA 95014**
 
 ## Resolutions

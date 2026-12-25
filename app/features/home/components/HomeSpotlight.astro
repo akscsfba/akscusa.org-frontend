@@ -98,7 +98,11 @@ const weekday = part({ weekday: "long" });
           </a>
           {
             spotlight.registrationUrl && spotlight.upcoming && (
-              <a class="btn btn-outline" href={spotlight.registrationUrl}>
+              <a
+                data-registration-until={spotlight.registrationClosesAt}
+                class="btn btn-outline"
+                href={spotlight.registrationUrl}
+              >
                 Register
               </a>
             )
@@ -108,3 +112,7 @@ const weekday = part({ weekday: "long" });
     </div>
   </Container>
 </section>
+
+<script>
+  import "~/features/registration/expiry";
+</script>

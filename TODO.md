@@ -5,16 +5,6 @@ Work that is agreed but not yet done. Delete a row once it ships.
 Pre-launch remediation is tracked in [QUALITY-GATE.md](QUALITY-GATE.md), with
 priorities, ordered subprojects, and release acceptance criteria.
 
-## GitHub Actions
-
-- [ ] **Shorten PR validation without losing coverage.** Recent successful
-      runs took about 12 minutes. Report timings for each `npm run validate`
-      stage, then compare running Chromium and Firefox in parallel with the
-      current single-worker setup. Check whether [banner tests](scripts/browser/banners.spec.ts)
-      can target banner-specific changes instead of repeating the full-page
-      accessibility audits in [sitemap tests](scripts/browser/pages.spec.ts).
-      Compare elapsed time and coverage before and after.
-
 ## System pages
 
 The site falls through to Astro's and Cloudflare's own error pages for

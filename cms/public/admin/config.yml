@@ -407,10 +407,16 @@ collections:
         label: Summary
         widget: text
         hint: One or two sentences shown on the conferences index.
-      - name: registrationUrl
-        label: Registration URL
-        widget: string
+      - &registration_field
+        name: registration
+        label: Registration
+        widget: relation
         required: false
+        collection: registrations
+        value_field: "{{slug}}"
+        search_fields: [title]
+        display_fields: [title]
+        hint: Choose a record from Registrations, or leave blank for no registration.
       - *topics_field
       - name: speakers
         label: Speakers
@@ -486,6 +492,105 @@ collections:
       - *external_source
       - *draft_field
 
+  - name: registrations
+    label: Registrations
+    label_singular: Registration
+    description: Create a form or external link, then select it on a program or conference. Never enter attendee responses here.
+    folder: cms/content/registrations
+    path: "{{slug}}/index"
+    create: true
+    slug: "{{slug}}"
+    preview_path: /programs/
+    media_folder: /cms/content/registrations/{{slug}}
+    public_folder: /media/registrations/{{slug}}
+    fields:
+      - { name: title, label: Registration name, widget: string }
+      - *draft_field
+      - name: registrationUrl
+        label: Registration URL
+        widget: string
+        required: false
+        hint: For an external form only. Otherwise set an AKSC deadline and questions below.
+      - name: registrationClosesAt
+        label: AKSC registration deadline (Pacific)
+        widget: datetime
+        required: false
+        default: ""
+        input_timezone: America/Los_Angeles
+        output_utc: true
+        hint: Enter a Pacific date and time to enable registration here. Visitors must finish registration, including email verification, before this deadline. Leave the external URL blank.
+      - name: registrationTableSuffix
+        label: Registration table suffix
+        widget: string
+        required: false
+        hint: Leave blank for the event's default table. For a naming conflict, choose a unique suffix such as workshop-2028 before opening registration. Changing it later starts a new list.
+        pattern:
+          - "^(?:[a-z0-9_~-]+)?$"
+          - Use lowercase letters, numbers, underscores, hyphens or tildes.
+      - name: registrationNote
+        label: Registration note
+        widget: text
+        required: false
+        hint: Optional admission or seating information.
+      - name: registrationQuestions
+        label: Registration questions
+        label_singular: Question
+        widget: list
+        required: false
+        max: 20
+        summary: "{{fields.label}}"
+        hint: Required verified email identifies each registration automatically. Otherwise mark one required text box as the primary key.
+        fields:
+          - { name: label, label: Question or field name, widget: string }
+          - name: key
+            label: Permanent field ID
+            widget: string
+            pattern:
+              [
+                "^(?!(?:request_id|registered_at|email_verified_at|program|answers_json|rowid|oid)$)[a-z][a-z0-9_]{0,47}$",
+                "Use 1–48 lowercase letters, numbers or underscores, starting with a letter. Reserved: request_id, registered_at, email_verified_at, program, answers_json, rowid, oid.",
+              ]
+            hint: Used as the database and CSV column, for example food_preference. Keep this ID when rewording a question. Use email for verified email.
+          - name: type
+            label: Input control
+            widget: select
+            default: text
+            options:
+              - { label: Text box, value: text }
+              - { label: Long answer, value: textarea }
+              - { label: Dropdown, value: select }
+              - { label: Checkbox, value: checkbox }
+          - name: format
+            label: Text box format
+            widget: select
+            required: false
+            hint: Leave blank for ordinary text or other controls. Verified email sends a six-digit code.
+            options:
+              - { label: Plain text, value: plain }
+              - { label: Person’s name, value: name }
+              - { label: Verified email, value: email }
+              - { label: Phone number, value: tel }
+              - { label: Organization, value: organization }
+          - { name: required, label: Required, widget: boolean, default: true }
+          - name: primaryKey
+            label: Primary key
+            widget: boolean
+            required: false
+            default: false
+            hint: If email is optional or absent, choose one required text box with a unique value per attendee, such as a membership ID. Keep it unchanged after registration opens.
+          - name: options
+            label: Choices or suggestions
+            widget: list
+            required: false
+            max: 40
+            hint: Dropdowns need choices. Checkboxes allow multiple selections or a single yes/no box if left blank. Text boxes accept suggestions.
+            field: { name: option, label: Choice, widget: string }
+          - name: otherLabel
+            label: Other answer prompt
+            widget: string
+            required: false
+            hint: For dropdowns only. Enter a prompt to add an Other choice with a write-in answer.
+
   - name: programs
     label: Programs
     label_singular: Program
@@ -547,90 +652,7 @@ collections:
         label: Summary
         widget: text
         hint: One or two sentences shown on the programs index.
-      - name: registrationUrl
-        label: Registration URL
-        widget: string
-        required: false
-        hint: For an external form only. Leave both registration fields blank for no registration.
-      - name: registrationClosesAt
-        label: AKSC registration deadline (Pacific)
-        widget: datetime
-        required: false
-        default: ""
-        input_timezone: America/Los_Angeles
-        output_utc: true
-        hint: Enter a Pacific date and time to enable registration here. Visitors must finish registration, including email verification, before this deadline. Leave the external URL blank.
-      - name: registrationTableSuffix
-        label: Registration table suffix
-        widget: string
-        required: false
-        hint: Leave blank to use the page slug. For a naming conflict, choose a unique suffix such as workshop-2028 before opening registration. Changing it later starts a new list.
-        pattern:
-          - "^(?:[a-z0-9_~-]+)?$"
-          - Use lowercase letters, numbers, underscores, hyphens or tildes.
-      - name: registrationNote
-        label: Registration note
-        widget: text
-        required: false
-        hint: Optional admission or seating information. In the event header, lines after the first appear in bold.
-      - name: registrationQuestions
-        label: Registration questions
-        label_singular: Question
-        widget: list
-        required: false
-        max: 20
-        summary: "{{fields.label}}"
-        hint: Required verified email identifies each registration automatically. Otherwise mark one required text box as the primary key.
-        fields:
-          - { name: label, label: Question or field name, widget: string }
-          - name: key
-            label: Permanent field ID
-            widget: string
-            pattern:
-              [
-                "^(?!(?:request_id|registered_at|email_verified_at|program|answers_json|rowid|oid)$)[a-z][a-z0-9_]{0,47}$",
-                "Use 1–48 lowercase letters, numbers or underscores, starting with a letter. Reserved: request_id, registered_at, email_verified_at, program, answers_json, rowid, oid.",
-              ]
-            hint: Used as the database and CSV column, for example food_preference. Keep this ID when rewording a question. Use email for verified email.
-          - name: type
-            label: Input control
-            widget: select
-            default: text
-            options:
-              - { label: Text box, value: text }
-              - { label: Long answer, value: textarea }
-              - { label: Dropdown, value: select }
-              - { label: Checkbox, value: checkbox }
-          - name: format
-            label: Text box format
-            widget: select
-            required: false
-            hint: Leave blank for ordinary text or other controls. Verified email sends a six-digit code.
-            options:
-              - { label: Plain text, value: plain }
-              - { label: Person’s name, value: name }
-              - { label: Verified email, value: email }
-              - { label: Phone number, value: tel }
-              - { label: Organization, value: organization }
-          - { name: required, label: Required, widget: boolean, default: true }
-          - name: primaryKey
-            label: Primary key
-            widget: boolean
-            required: false
-            default: false
-            hint: If email is optional or absent, choose one required text box with a unique value per attendee, such as a membership ID. Keep it unchanged after registration opens.
-          - name: options
-            label: Choices or suggestions
-            widget: list
-            required: false
-            max: 40
-            hint: Dropdowns need choices. Checkboxes allow multiple selections or a single yes/no box if left blank. Text boxes accept suggestions.
-            field: { name: option, label: Choice, widget: string }
-          - name: otherLabel
-            label: Other answer prompt
-            widget: string
-            required: false
-            hint: For dropdowns only. Enter a prompt to add an Other choice with a write-in answer.
+      - *registration_field
       - *topics_field
       - name: resources
         label: Resources

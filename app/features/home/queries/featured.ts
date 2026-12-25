@@ -5,6 +5,7 @@ import {
 } from "~/features/comics/queries/comics";
 import type { EditorialCollection } from "~/features/editorial/sections";
 import { loadEditorialEntries } from "~/features/editorial/queries/entries";
+import { loadRegistrations } from "~/features/editorial/queries/registrations";
 import {
   loadShelf,
   type Shelf,
@@ -54,12 +55,13 @@ export type {
  * the band never empties out between conferences.
  */
 export async function loadSpotlight(): Promise<Spotlight | undefined> {
-  const [conferences, programs] = await Promise.all([
+  const [conferences, programs, registrations] = await Promise.all([
     loadEditorialEntries("conferences"),
     loadEditorialEntries("programs"),
+    loadRegistrations(),
   ]);
 
-  return spotlight(conferences, programs);
+  return spotlight(conferences, programs, registrations);
 }
 
 /* -------------------------------------------------------------------------- */

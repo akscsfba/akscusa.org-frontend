@@ -93,17 +93,20 @@ export type RegistrationQuestion = z.infer<typeof question>;
 
 export const registrationSettings = z
   .object({
+    title: z.string().trim().min(1),
+    draft: z.boolean().default(false),
+    registrationNote: optionalCmsField(z.string()),
     registrationUrl: optionalUrl,
     registrationClosesAt: optionalCmsField(readingDate),
     registrationTableSuffix: optionalCmsField(cmsSlug),
     registrationQuestions: optionalCmsField(registrationQuestions),
   })
   .refine(
-    ({ registrationUrl, registrationClosesAt }) =>
-      !(registrationUrl && registrationClosesAt),
+    ({ draft, registrationUrl, registrationClosesAt }) =>
+      draft || Boolean(registrationUrl) !== Boolean(registrationClosesAt),
     {
       message:
-        "Choose either an external registration URL or an AKSC registration deadline, not both.",
+        "Choose exactly one: an external registration URL or an AKSC registration deadline.",
       path: ["registrationClosesAt"],
     },
   )
