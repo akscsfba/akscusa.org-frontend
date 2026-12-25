@@ -1,11 +1,9 @@
 import { z } from "astro/zod";
 import { encode } from "./base64url";
+import type { GitHubOAuthEnv } from "./github-oauth";
 import { cookieValue, privateHeaders } from "./workspace-session";
 
-export interface OrganizerEnv {
-  ALLOWED_DOMAINS?: string;
-  ORGANIZER_CLIENT_ID?: string;
-  ORGANIZER_CLIENT_SECRET?: string;
+export interface OrganizerEnv extends GitHubOAuthEnv {
   REGISTRATIONS_DB: D1Database;
   ASSETS: { fetch: typeof fetch };
 }
@@ -17,6 +15,7 @@ export interface Organizer {
 }
 
 const stateName = "__Host-organizer-state";
+export const organizerStatePrefix = "organizer.";
 const sessionName = "__Host-organizer";
 const lifetime = 8 * 3600;
 const random = () => encode(crypto.getRandomValues(new Uint8Array(32)));
@@ -71,15 +70,21 @@ export async function signIn(
   callback: boolean,
 ) {
   const url = new URL(request.url);
-  const client_id = env.ORGANIZER_CLIENT_ID;
-  const client_secret = env.ORGANIZER_CLIENT_SECRET;
-  const redirect_uri = `${url.origin}/api/auth/github/callback`;
+  const client_id = env.GITHUB_CLIENT_ID;
+  const client_secret = env.GITHUB_CLIENT_SECRET;
+  const redirect_uri = `${url.origin}/callback`;
   const clearState = cookie(stateName, "", 0);
   const failed = () => redirect("/registrations/?auth=failed", clearState);
   if (!client_id || !client_secret) return failed();
   if (!callback) {
-    const state = random();
-    const params = new URLSearchParams({ client_id, redirect_uri, state });
+    const state = organizerStatePrefix + random();
+    // Omitting scope can reuse prior grants to the shared CMS app.
+    const params = new URLSearchParams({
+      client_id,
+      redirect_uri,
+      state,
+      scope: "read:user",
+    });
     return redirect(
       `https://github.com/login/oauth/authorize?${params}`,
       cookie(stateName, state, 600),

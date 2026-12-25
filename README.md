@@ -1002,11 +1002,11 @@ permissions on every request, independently of CMS and repository access.
 Attendees do not need a GitHub account.
 
 1. Apply the migrations above, including `0004_organizers.sql`.
-2. Register a **separate GitHub OAuth App** for AKSC Organizers. Set the homepage
-   to `https://akscusa.org/registrations/` and the callback to
-   `https://akscusa.org/api/auth/github/callback`. No repository scopes are needed.
-   Set `ORGANIZER_CLIENT_ID` and `ORGANIZER_CLIENT_SECRET` as encrypted Pages
-   production secrets before deploying. Do not reuse the CMS app.
+2. Reuse the [CMS GitHub OAuth app](#github-sign-in-setup-on-pages), its
+   `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` Pages secrets, and the existing
+   `https://akscusa.org/callback` URL. Organizer sign-in requests only `read:user`
+   and uses separate state and session cookies. CMS access does not grant access
+   to registrations.
 3. Confirm the first admin's identity and look up their permanent numeric ID with
    `gh api users/USERNAME --jq '{id,login}'`. In the production registrations
    D1 console, substitute the actual values in this statement:

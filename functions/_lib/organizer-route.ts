@@ -20,7 +20,11 @@ export function authRoute(
     if (request.method !== method)
       return json({ error: "Method not allowed." }, 405);
     if (url.protocol !== "https:" || !domains?.includes(url.hostname)) {
-      if (method === "GET" && url.pathname.startsWith("/api/auth/github/"))
+      if (
+        method === "GET" &&
+        (url.pathname === "/callback" ||
+          url.pathname.startsWith("/api/auth/github/"))
+      )
         return new Response(null, {
           status: 303,
           headers: { ...privateHeaders, Location: "/registrations/" },

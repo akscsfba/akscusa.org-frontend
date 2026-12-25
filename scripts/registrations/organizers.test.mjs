@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { onRequest as signIn } from "#functions/api/auth/github/login";
-import { onRequest as callback } from "#functions/api/auth/github/callback";
+import { onRequestGet as callback } from "#functions/callback";
 import { onRequest as logout } from "#functions/api/auth/logout";
 import {
   onRequestGet as list,
@@ -77,7 +77,6 @@ afterEach(() => {
 
 const routes = new Map([
   [signIn, "auth/github/login"],
-  [callback, "auth/github/callback"],
   [logout, "auth/logout"],
   [list, "organizers/"],
   [access, "organizers/"],
@@ -87,17 +86,21 @@ const routes = new Map([
 
 function call(handler, cookie = "", body, from = origin, suffix = "") {
   return handler({
-    request: new Request(`${origin}/api/${routes.get(handler)}${suffix}`, {
-      method: body ? "POST" : "GET",
-      headers: { Cookie: cookie, Origin: from },
-      body: JSON.stringify(body),
-    }),
+    request: new Request(
+      `${origin}/${handler === callback ? "callback" : `api/${routes.get(handler)}`}${suffix}`,
+      {
+        method: body ? "POST" : "GET",
+        headers: { Cookie: cookie, Origin: from },
+        body: JSON.stringify(body),
+      },
+    ),
     params: { eventId: suffix.split("?")[0] },
     env: {
       REGISTRATIONS_DB: database,
       ALLOWED_DOMAINS: "example.org",
-      ORGANIZER_CLIENT_ID: "test",
-      ORGANIZER_CLIENT_SECRET: "test",
+      GITHUB_CLIENT_ID: "test",
+      GITHUB_CLIENT_SECRET: "test",
+      CMS_WORKSPACES_ENABLED: "true",
       ASSETS: { fetch: manifest },
     },
   });
@@ -106,10 +109,8 @@ function call(handler, cookie = "", body, from = origin, suffix = "") {
 async function login() {
   const start = await call(signIn);
   const url = new URL(start.headers.get("location"));
-  expect(url.searchParams.get("redirect_uri")).toBe(
-    `${origin}/api/auth/github/callback`,
-  );
-  expect(url.searchParams.has("scope")).toBe(false);
+  expect(url.searchParams.get("redirect_uri")).toBe(`${origin}/callback`);
+  expect(url.searchParams.get("scope")).toBe("read:user");
   const cookie = start.headers.get("set-cookie").split(";")[0];
   const result = await call(
     callback,
@@ -124,11 +125,34 @@ async function login() {
     .split(";")[0];
 }
 
+it("keeps CMS popup sign-in separate even when an organizer login is in progress", async () => {
+  const start = await call(signIn);
+  const cookie = start.headers.get("set-cookie").split(";")[0];
+  const state = "a".repeat(32);
+  const result = await call(
+    callback,
+    `${cookie}; github-oauth-state=${state}.workspace`,
+    undefined,
+    origin,
+    `?code=test&state=${state}`,
+  );
+  expect(result.headers.get("set-cookie")).toContain("__Host-cms-workspace=");
+  expect(result.headers.get("set-cookie")).not.toContain("__Host-organizer=");
+  expect(await result.text()).toContain("workspace-session");
+  expect(db.prepare("SELECT * FROM organizer_sessions").all()).toEqual([]);
+});
+
 it("requires a matching OAuth state and an approved numeric GitHub ID", async () => {
   expect((await call(dashboard)).status).toBe(401);
   expect(
     (
-      await call(callback, "", undefined, origin, "?code=test&state=wrong")
+      await call(
+        callback,
+        "",
+        undefined,
+        origin,
+        "?code=test&state=organizer.wrong",
+      )
     ).headers.get("location"),
   ).toContain("failed");
   expect(fetch).not.toHaveBeenCalled();
