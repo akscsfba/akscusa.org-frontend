@@ -48,10 +48,7 @@ const {
 } = Astro.props;
 
 const leadFlyer =
-  header.heroImage &&
-  header.agendaHref &&
-  header.registration?.form &&
-  posters.length === 1
+  header.heroImage && header.agendaHref && posters.length === 1
     ? posters[0]
     : undefined;
 const hasPosters = posters.length > 0 && !leadFlyer;
@@ -169,7 +166,10 @@ const topicLabel = await loadTermLabels("topics");
           !header.heroImage && details.length > 0 && (
             <dl class="mt-10 max-w-3xl border-t border-ambedkar-950 sm:grid sm:grid-cols-2 sm:gap-x-10">
               {details.map((detail) => (
-                <div class="border-b border-rule py-4">
+                <div
+                  data-registration-until={detail.registrationClosesAt}
+                  class="border-b border-rule py-4"
+                >
                   <dt class="label text-ambedkar-700">{detail.term}</dt>
                   <dd class="mt-1.5 leading-7 text-ambedkar-900/80">
                     {detail.href ? (
@@ -191,7 +191,11 @@ const topicLabel = await loadTermLabels("topics");
 
         {
           !header.heroImage && header.registrationNote && (
-            <p data-registration-notice class="mt-5 font-medium">
+            <p
+              data-registration-notice
+              data-registration-until={header.registration?.closesAt}
+              class="mt-5 font-medium"
+            >
               {header.registrationNote}
             </p>
           )

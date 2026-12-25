@@ -1,3 +1,4 @@
+import { removeRegistration } from "./expiry";
 import { setupRegistrationValidation } from "./registration-validation";
 import { registrationRequestId } from "./request-id";
 import { registrationRedirect, registrationToken } from "./turnstile";
@@ -22,25 +23,18 @@ const redirect = form && registrationRedirect(new URL(location.href));
 if (redirect) {
   location.replace(redirect);
 } else if (form && button && feedback && title && challenge && answers) {
-  const finish = (state: "received" | "duplicate" | "closed") => {
-    const closed = state === "closed";
+  const finish = (state: "received" | "duplicate") => {
     form.hidden = true;
     document.querySelector("#registration-instructions")?.remove();
     document.querySelector("[data-registration-notice]")?.remove();
     const link = document.querySelector('a[href="#register"]');
-    title.textContent = closed
-      ? "Registration closed"
-      : (form.dataset.eventTitle ?? "Registration");
-    if (link) link.textContent = closed ? "Registration closed" : "Registered";
-    feedback.textContent = closed
-      ? "We’re no longer accepting registrations for this event."
-      : state === "duplicate"
+    title.textContent = form.dataset.eventTitle ?? "Registration";
+    if (link) link.textContent = "Registered";
+    feedback.textContent =
+      state === "duplicate"
         ? "You’re already registered."
         : "You’re registered.";
-    if (!closed)
-      document
-        .querySelector("#registration-contact")
-        ?.removeAttribute("hidden");
+    document.querySelector("#registration-contact")?.removeAttribute("hidden");
   };
 
   const validate = setupRegistrationValidation(form);
@@ -76,11 +70,7 @@ if (redirect) {
   email?.addEventListener("input", resetCode);
   code?.addEventListener("input", clearCodeError);
 
-  if (Date.now() >= Number(form.dataset.closesAt)) {
-    finish("closed");
-  } else {
-    button.disabled = false;
-  }
+  button.disabled = false;
   const submit = async (action: "send" | "verify" | "register") => {
     if (button.disabled || !validate()) return;
     if (action === "verify" && code && !/^\d{6}$/.test(code.value)) {
@@ -139,19 +129,12 @@ if (redirect) {
         feedback.textContent = "Code sent. Check your inbox or spam folder.";
         showStatus = false;
         code.focus();
-      } else if (
-        (result.status === 204 && action !== "send") ||
-        result.status === 410
-      ) {
+      } else if (result.status === 410) {
+        removeRegistration();
+      } else if (result.status === 204 && action !== "send") {
         const duplicate =
           result.headers.get("X-Registration-Status") === "duplicate";
-        finish(
-          result.status === 410
-            ? "closed"
-            : duplicate
-              ? "duplicate"
-              : "received",
-        );
+        finish(duplicate ? "duplicate" : "received");
         const delivery = result.headers.get("X-Registration-Email");
         if (delivery === "sent")
           feedback.textContent += " We’ve emailed you the event details.";
@@ -180,7 +163,7 @@ if (redirect) {
       feedback.textContent =
         "We couldn't verify your request. Check your connection and try again.";
     } finally {
-      if (!form.hidden) {
+      if (form.isConnected && !form.hidden) {
         answers.disabled = false;
         if (code) code.readOnly = false;
         if (email) email.readOnly = false;
@@ -189,7 +172,8 @@ if (redirect) {
         if (document.activeElement === document.body)
           button.focus({ preventScroll: true });
       }
-      if (showStatus) feedback.scrollIntoView({ block: "center" });
+      if (feedback.isConnected && showStatus)
+        feedback.scrollIntoView({ block: "center" });
     }
   };
   form.addEventListener("submit", (event) => {

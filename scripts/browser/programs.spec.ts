@@ -18,6 +18,7 @@ async function beforeDeadline(page: Page) {
   const forms = await page.request.get("/program-registration.json");
   const events: Record<string, PublishedForm> = await forms.json();
   const event = events[symposiumId];
+  test.skip(!event, "The symposium is no longer accepting registrations.");
   expect(event).toMatchObject({
     path: symposiumPath,
     closesAt: expect.any(Number),
@@ -173,6 +174,20 @@ test("the flyer zooms, scrolls and reopens fitted to the screen", async ({
   await poster.click();
   await expect(zoom).toBeEnabled();
   await expect(stage).not.toHaveAttribute("data-zoomed");
+});
+
+test("an open event page removes signup at the deadline without a reload", async ({
+  page,
+}) => {
+  const event = await beforeDeadline(page);
+  await page.clock.install({ time: new Date(event.closesAt - 60_000) });
+  await visit(page, symposiumPath);
+  await expect(page.locator("#register")).toBeVisible();
+  await page.clock.fastForward(60_000);
+  await expect(
+    page.locator('#register, a[href="#register"], [data-registration-until]'),
+  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "View schedule" })).toBeVisible();
 });
 
 test("an event without signup has no form and rejects direct requests", async ({
@@ -448,11 +463,10 @@ async function register(page: Page, lostResponse: boolean) {
 
   await page.clock.setFixedTime(new Date(event.closesAt));
   await page.reload();
-  await expect(page.locator("#register-title")).toHaveText(
-    "Registration closed",
+  await expect(
+    page.locator('#register, a[href="#register"], [data-registration-until]'),
+  ).toHaveCount(0);
+  await expect(page.getByText("In-person only", { exact: true })).toHaveCount(
+    0,
   );
-  await expect(page.locator("#register")).not.toContainText(
-    "One registration per email",
-  );
-  await expect(page.locator("#program-registration")).toBeHidden();
 }

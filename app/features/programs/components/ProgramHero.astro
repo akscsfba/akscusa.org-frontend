@@ -55,14 +55,21 @@ const imageClass =
       />
       {
         note && (
-          <p data-registration-notice class="mt-5 font-medium">
+          <p
+            data-registration-notice
+            data-registration-until={header.registration?.closesAt}
+            class="mt-5 font-medium"
+          >
             {note}
           </p>
         )
       }
       {
         emphasis.map((line) => (
-          <strong class="mt-2 block font-display text-lg leading-snug font-bold wrap-anywhere text-accent-800">
+          <strong
+            data-registration-until={header.registration?.closesAt}
+            class="mt-2 block font-display text-lg leading-snug font-bold wrap-anywhere text-accent-800"
+          >
             {line}
           </strong>
         ))
@@ -70,7 +77,11 @@ const imageClass =
       <div class="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
         {
           header.registration && (
-            <a href={header.registration.href} class="btn btn-primary">
+            <a
+              data-registration-until={header.registration.closesAt}
+              href={header.registration.href}
+              class="btn btn-primary"
+            >
               Register
             </a>
           )

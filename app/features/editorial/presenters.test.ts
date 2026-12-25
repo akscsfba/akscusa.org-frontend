@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { registrationFor } from "~/features/registration/presenters";
 
 import { conferenceDetails, programDetails } from "./presenters";
 import { conference, program } from "./test-fixtures";
@@ -6,15 +7,27 @@ import { conference, program } from "./test-fixtures";
 it("uses only the registration link resolved for the page", () => {
   const event = program("discussion", "2027-01-23", {
     status: "scheduled",
-    registrationUrl: "https://example.org/register",
   });
-  const registration = (href: string | undefined) =>
-    programDetails(event, href).find((item) => item.term === "Registration");
-  expect(registration(event.data.registrationUrl)?.href).toBe(
-    "https://example.org/register",
-  );
-  expect(registration(undefined)).toBeUndefined();
+  const link = {
+    href: "https://example.org/register",
+    closesAt: event.data.date.getTime(),
+  };
+  expect(programDetails(event, link).at(-1)?.href).toBe(link.href);
+  expect(
+    programDetails(event).some(({ term }) => term === "Registration"),
+  ).toBe(false);
 });
+
+const registrations = new Map([
+  [
+    "partner",
+    {
+      title: "Partner",
+      draft: false,
+      registrationUrl: "https://example.org/conference",
+    },
+  ],
+]);
 
 afterEach(() => {
   vi.useRealTimers();
@@ -28,15 +41,18 @@ describe.each(["UTC", "America/Los_Angeles"])(
       vi.stubEnv("TZ", zone);
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-09-19T23:59:59.999Z"));
+      const event = conference("one-day", "2026-09-19", {
+        registration: "partner",
+      });
       const details = conferenceDetails(
-        conference("one-day", "2026-09-19", {
-          registrationUrl: "https://example.org/conference",
-        }),
+        event,
+        registrationFor(event, registrations),
       );
       expect(details).toContainEqual({
         term: "Registration",
         description: "Register and see full details",
         href: "https://example.org/conference",
+        registrationClosesAt: Date.parse("2026-09-20T00:00:00Z"),
       });
     });
 
@@ -44,8 +60,8 @@ describe.each(["UTC", "America/Los_Angeles"])(
       vi.stubEnv("TZ", zone);
       vi.useFakeTimers();
       const event = conference("multi-day", "2026-09-18", {
+        registration: "partner",
         endDate: new Date("2026-09-20"),
-        registrationUrl: "https://example.org/conference",
       });
       for (const instant of [
         "2026-09-19T12:00:00Z",
@@ -53,14 +69,13 @@ describe.each(["UTC", "America/Los_Angeles"])(
         "2026-09-20T23:59:59.999Z",
       ]) {
         vi.setSystemTime(new Date(instant));
-        expect(conferenceDetails(event).at(-1)?.term).toBe("Registration");
+        expect(
+          conferenceDetails(event, registrationFor(event, registrations)).at(-1)
+            ?.term,
+        ).toBe("Registration");
       }
       vi.setSystemTime(new Date("2026-09-21T00:00:00Z"));
-      expect(conferenceDetails(event).at(-1)).toEqual({
-        term: "Programme",
-        description: "Full details and speakers",
-        href: "https://example.org/conference",
-      });
+      expect(registrationFor(event, registrations)).toBeUndefined();
     });
 
     it("does not invent a registration destination", () => {

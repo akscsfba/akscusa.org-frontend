@@ -6,6 +6,9 @@ import ConferenceSpeakers from "~/features/conferences/components/ConferenceSpea
 import { loadConferenceSpeakers } from "~/features/conferences/queries/speakers";
 import EntryLayout from "~/features/editorial/components/EntryLayout.astro";
 import { loadEditorialEntries } from "~/features/editorial/queries/entries";
+import { loadRegistrations } from "~/features/editorial/queries/registrations";
+import { registrationFor } from "~/features/registration/presenters";
+import EventRegistration from "~/features/registration/components/EventRegistration.astro";
 import {
   conferenceBadge,
   conferenceDetails,
@@ -13,14 +16,20 @@ import {
 import SiteLayout from "~/layouts/SiteLayout.astro";
 
 export const getStaticPaths = (async () => {
-  const conferences = await loadEditorialEntries("conferences");
+  const [conferences, registrations] = await Promise.all([
+    loadEditorialEntries("conferences"),
+    loadRegistrations(),
+  ]);
   return conferences.map((conference) => ({
     params: { slug: conference.id },
-    props: { conference },
+    props: {
+      conference,
+      registration: registrationFor(conference, registrations),
+    },
   }));
 }) satisfies GetStaticPaths;
 
-const { conference } = Astro.props;
+const { conference, registration } = Astro.props;
 const { Content } = await render(conference);
 const speakers = await loadConferenceSpeakers(conference);
 ---
@@ -31,16 +40,30 @@ const speakers = await loadConferenceSpeakers(conference);
     title={conference.data.title}
     summary={conference.data.summary}
     badge={conferenceBadge(conference)}
-    details={conferenceDetails(conference)}
+    details={conferenceDetails(conference, registration)}
     links={{ heading: "Resources", items: conference.data.resources }}
     topics={conference.data.topics}
     heroImage={conference.data.heroImage}
     sourceUrl={conference.data.sourceUrl}
   >
-    <ConferenceSpeakers
-      slot="before-body"
-      speakers={speakers.map((speaker) => speaker.data)}
-    />
+    <Fragment slot="before-body">
+      {
+        registration?.note && (
+          <p
+            data-registration-until={registration.closesAt}
+            class="whitespace-pre-line"
+          >
+            {registration.note}
+          </p>
+        )
+      }
+      <ConferenceSpeakers speakers={speakers.map((speaker) => speaker.data)} />
+    </Fragment>
     <Content />
   </EntryLayout>
+  {registration?.form && <EventRegistration form={registration.form} />}
 </SiteLayout>
+
+<script>
+  import "~/features/registration/expiry";
+</script>

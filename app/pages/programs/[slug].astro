@@ -3,6 +3,8 @@ import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 
 import { loadEditorialEntries } from "~/features/editorial/queries/entries";
+import { loadRegistrations } from "~/features/editorial/queries/registrations";
+import { registrationFor } from "~/features/registration/presenters";
 import { programBadge, programDetails } from "~/features/editorial/presenters";
 import ProgramLayout from "~/features/programs/components/ProgramLayout.astro";
 import EventRegistration from "~/features/registration/components/EventRegistration.astro";
@@ -10,16 +12,19 @@ import { programHeader } from "~/features/programs/presenters";
 import SiteLayout from "~/layouts/SiteLayout.astro";
 
 export const getStaticPaths = (async () => {
-  const programs = await loadEditorialEntries("programs");
+  const [programs, registrations] = await Promise.all([
+    loadEditorialEntries("programs"),
+    loadRegistrations(),
+  ]);
   return programs.map((program) => ({
     params: { slug: program.id },
-    props: { program },
+    props: { program, registration: registrationFor(program, registrations) },
   }));
 }) satisfies GetStaticPaths;
 
-const { program } = Astro.props;
+const { program, registration } = Astro.props;
 const { Content, headings } = await render(program);
-const header = programHeader(program, headings);
+const header = programHeader(program, headings, registration);
 ---
 
 <SiteLayout title={program.data.title} description={program.data.summary}>
@@ -28,7 +33,7 @@ const header = programHeader(program, headings);
     title={program.data.title}
     summary={program.data.summary}
     badge={programBadge(program)}
-    details={programDetails(program, header.registration?.href)}
+    details={programDetails(program, registration)}
     organisers={program.data.organisers}
     posters={program.data.posters}
     links={program.data.resources}
@@ -43,3 +48,7 @@ const header = programHeader(program, headings);
     )
   }
 </SiteLayout>
+
+<script>
+  import "~/features/registration/expiry";
+</script>

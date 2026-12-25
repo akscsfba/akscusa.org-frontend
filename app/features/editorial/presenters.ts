@@ -5,7 +5,7 @@
  */
 import type { EditorialEntry } from "~/features/editorial/sections";
 import { termsInUse, type Term } from "./vocabulary";
-import { isUpcomingConference } from "./calendar";
+import type { Registration } from "~/features/registration/presenters";
 import { formatDate, formatDateRange, ordinal } from "~/lib/dates";
 import { measurePublicImage, type ImageSize } from "~/lib/public-image";
 import {
@@ -27,6 +27,7 @@ export interface Detail {
   description: string;
   /** Turns the description into a link, used for contacts and registration. */
   href?: string;
+  registrationClosesAt?: number;
 }
 
 /** A named link, as stored by `linkSchema` and printed by an entry page. */
@@ -212,7 +213,10 @@ export function conferenceMeta(conference: Conference): string[] {
   return meta;
 }
 
-export function conferenceDetails(conference: Conference): Detail[] {
+export function conferenceDetails(
+  conference: Conference,
+  registration?: Registration,
+): Detail[] {
   const details: Detail[] = [
     {
       term: "Date",
@@ -235,17 +239,12 @@ export function conferenceDetails(conference: Conference): Detail[] {
     details.push({ term: "Theme", description: conference.data.theme });
   }
 
-  if (conference.data.registrationUrl) {
-    // Inviting registration to a conference that has already happened would be
-    // misleading, so the same link is offered as an archive of the programme.
-    const upcoming = isUpcomingConference(conference);
-
+  if (registration) {
     details.push({
-      term: upcoming ? "Registration" : "Programme",
-      description: upcoming
-        ? "Register and see full details"
-        : "Full details and speakers",
-      href: conference.data.registrationUrl,
+      term: "Registration",
+      description: "Register and see full details",
+      href: registration.href,
+      registrationClosesAt: registration.closesAt,
     });
   }
 
@@ -293,7 +292,7 @@ export async function programCover(
 
 export function programDetails(
   program: Program,
-  registrationHref: string | undefined,
+  registration?: Registration,
 ): Detail[] {
   const details: Detail[] = [
     {
@@ -315,11 +314,12 @@ export function programDetails(
     details.push({ term: "Location", description: program.data.location });
   }
 
-  if (registrationHref) {
+  if (registration) {
     details.push({
       term: "Registration",
       description: "Register to participate",
-      href: registrationHref,
+      href: registration.href,
+      registrationClosesAt: registration.closesAt,
     });
   }
 

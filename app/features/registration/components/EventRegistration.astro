@@ -20,9 +20,14 @@ const email = fields.find((field) => field.type === "email");
 const Wrapper = Astro.props.embedded ? "div" : Container;
 ---
 
-<Wrapper class={Astro.props.embedded ? "pt-6" : "pb-16 sm:pb-24"}>
+<Wrapper
+  class={Astro.props.embedded
+    ? "pt-6 empty:hidden"
+    : "pb-16 empty:hidden sm:pb-24"}
+>
   <section
     id="register"
+    data-registration-until={closesAt}
     class="grid scroll-mt-28 grid-cols-1 rounded-xl border border-rule bg-paper wrap-anywhere text-ambedkar-950 lg:grid-cols-[2fr_3fr]"
     aria-labelledby="register-title"
   >
@@ -54,7 +59,6 @@ const Wrapper = Astro.props.embedded ? "div" : Container;
       <form
         id="program-registration"
         action="/api/program-registration"
-        data-closes-at={closesAt}
         data-event-title={eventTitle}
         data-questions={JSON.stringify(questions)}
         method="post"

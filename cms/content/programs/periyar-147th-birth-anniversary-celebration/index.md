@@ -51,15 +51,13 @@ This event included a program for people to express Periyar's ideals through:
 - **Art**
 - **Essay**
 
-**Got talents?** Participation registration was offered at [bit.ly/periyar2025sf](https://bit.ly/periyar2025sf).
+**Got talents?** Registration was only required to showcase your talents.
 
 General audience members did not need to register; they could simply join the celebration.
 
 **Date:** Saturday, September 13, 2025, from 4:00 PM to 8:00 PM
 
 **Venue:** Irvington Community Center, 41885 Blacow Road, Fremont, California
-
-**Registration:** [bit.ly/periyar2025sf](https://bit.ly/periyar2025sf) (only to showcase your talents)
 
 Let us come together to honor Periyar's legacy and inspire new generations through creativity and collective spirit.
 

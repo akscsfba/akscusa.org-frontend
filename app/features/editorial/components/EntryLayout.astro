@@ -137,7 +137,10 @@ const topicLabel = await loadTermLabels("topics");
           details.length > 0 && (
             <dl class="mt-10 max-w-3xl border-t border-ambedkar-950 sm:grid sm:grid-cols-2 sm:gap-x-10">
               {details.map((detail) => (
-                <div class="border-b border-rule py-4">
+                <div
+                  data-registration-until={detail.registrationClosesAt}
+                  class="border-b border-rule py-4"
+                >
                   <dt class="label text-ambedkar-700">{detail.term}</dt>
                   <dd class="mt-1.5 leading-7 text-ambedkar-900/80">
                     {detail.href ? (

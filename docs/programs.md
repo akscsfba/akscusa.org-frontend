@@ -1,7 +1,8 @@
 # Programs: publishing and registration
 
 The [2027 Winter Symposium](../cms/content/programs/jan-2027-symposium/index.md)
-is a Programs entry. Organizers manage the copy, photos, agenda and questions.
+is a Programs entry. Its [registration entry](../cms/content/registrations/jan-2027-symposium/index.md)
+owns the questions, deadline, note and table suffix.
 The site handles layout, validation, registration and confirmation emails.
 The form does not collect money, enforce a seat limit or issue tickets.
 
@@ -14,9 +15,13 @@ The form does not collect money, enforce a seat limit or issue tickets.
 
 ### Choose the registration path first
 
+Programs and conferences have one optional **Registration** selector.
+Create the form or external link in **Registrations**, then select it on
+the event. Publish both entries. Unlinked forms do not accept responses.
+
 | What visitors need                                       | What to configure in Programs                               | Where responses go                                 |
 | -------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| Read the announcement or walk in                         | Leave both registration URL and deadline blank.             | No responses collected.                            |
+| Read the announcement or walk in                         | Leave the event's Registration selector blank.              | No responses collected.                            |
 | Register with a partner or an existing ticketing service | Set `registrationUrl` only.                                 | The external service, not AKSC's D1 or CSV export. |
 | Register on this site                                    | Set `registrationClosesAt` and add `registrationQuestions`. | The event's private D1 table.                      |
 
@@ -37,12 +42,13 @@ price or reserve seats.
 3. Upload an **Event photograph** or choose one from the site's media library.
    External photo URLs aren't supported. Leave the photograph blank for
    the standard header. Use **Posters and flyers** for original artwork.
-   With a photograph, agenda and built-in registration, a single flyer leads
-   the page and the photograph moves beside the form on wide screens.
+   With a photograph and agenda, a single flyer leads the page and the
+   photograph appears beside the form on wide screens while signup is open.
    Add meaningful alt text and credits. Keep files beside `index.md` and use
    `/media/programs/<slug>/<filename>` in Markdown. A draft is not private
    storage: never upload attendee lists or payment records as media.
-4. If using AKSC registration, enter the deadline in **Pacific time**. The CMS
+4. If using AKSC registration, enter the deadline in **Pacific time** in the
+   linked registration entry. The CMS
    saves it in UTC. This is independent of the event's calendar date and
    displayed time. Add only questions the organizers need, in display order.
 5. Write the description and optional schedule in **Details**. A level-two
@@ -54,21 +60,14 @@ price or reserve seats.
 
 ### Example: a free workshop with email verification
 
-The CMS writes `cms/content/programs/2027-community-workshop/index.md`.
+The CMS writes two entries. First, `cms/content/registrations/workshop-signup/index.md`:
 This example is a draft; replace the sample details before publishing. The
 deadline is **9:00 AM Pacific on April 10, 2027**, one hour before the event.
 
 ```markdown
 ---
-title: "Community workshop"
-date: "2027-04-10"
-kind: event
-status: scheduled
-schedule: "10:00 AM to 1:00 PM Pacific"
-location: "Community Center, Room 2"
-organisers:
-  - Ambedkar King Study Circle
-summary: "Read and discuss the selected essays in small groups."
+title: "Community workshop signup"
+draft: true
 registrationNote: "Free admission. Please register in advance."
 registrationClosesAt: "2027-04-10T16:00:00Z"
 registrationQuestions:
@@ -86,6 +85,23 @@ registrationQuestions:
     key: speaker_questions
     type: textarea
     required: false
+---
+```
+
+Then `cms/content/programs/2027-community-workshop/index.md`:
+
+```markdown
+---
+title: "Community workshop"
+date: "2027-04-10"
+kind: event
+status: scheduled
+schedule: "10:00 AM to 1:00 PM Pacific"
+location: "Community Center, Room 2"
+organisers:
+  - Ambedkar King Study Circle
+summary: "Read and discuss the selected essays in small groups."
+registration: workshop-signup
 topics: []
 featured: false
 draft: true
@@ -164,8 +180,10 @@ formats, checkbox groups, dropdowns and write-in answers.
    [Turnstile setup](../README.md#turnstile-for-registration) and
    [D1 and Gmail setup](../README.md#gmail-setup-for-registration) in the
    target environment before announcing registration.
-5. **Close and archive.** The server rejects built-in requests at the deadline
-   even without a rebuild. To close early, publish an earlier deadline.
+5. **Close and archive.** At the deadline the browser removes the form,
+   signup links and note, and the server rejects new requests without a rebuild.
+   The next build also omits the closed form from the manifest and HTML.
+   To close early, clear **Registration** on the event and publish.
    Set `status: concluded` after the event and publish again. This keeps the
    page available but removes registration. External forms must also be
    closed at their provider. Export the list privately and follow the
@@ -179,8 +197,8 @@ only registration requests need server-side code. A new event does not need a
 custom route, new CMS collection, payment database or event-specific component.
 
 ```text
-Program + media → Astro build → /programs/<slug>/
-                              → /program-registration.json (public rules)
+Program + linked registration → Astro build → /programs/<slug>/
+                                            → /program-registration.json (public rules)
 
 Visitor → POST /api/program-registration → check published rules and deadline
                                          ├─ email supplied → Gmail code → verify
@@ -225,7 +243,8 @@ row.** The public form is not an edit or lookup tool.
 
 ### Storage and reporting
 
-By default the event ID is the program slug. The symposium keeps its original
+By default the event ID is the program slug or `conference~<conference-slug>`,
+not the registration entry slug. The symposium keeps its original
 `registrationTableSuffix` after the page moved to `/programs/jan-2027-symposium/`,
 so its table and export remain
 `registrations_aksc-2027-winter-symposium` and `aksc-2027-winter-symposium.csv`.

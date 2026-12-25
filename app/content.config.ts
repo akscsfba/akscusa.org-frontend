@@ -6,6 +6,7 @@ import {
   interventions,
   pressReleases,
   programs,
+  registrations,
   speakers,
 } from "~/schemas/editorial";
 import { generalBodyMeetings } from "~/schemas/organization";
@@ -34,6 +35,7 @@ export const collections = {
   conferences,
   speakers,
   programs,
+  registrations,
   generalBodyMeetings,
   comics,
   toolkitScenarios,

@@ -54,12 +54,10 @@ export interface Participation {
 }
 
 const readingParticipation = (reading: Reading): Participation | undefined =>
-  reading.data.registrationUrl
+  reading.data.registrationUrl && isUpcomingReading(reading)
     ? {
         // A shortened participation URL can open Zoom or a registration form.
-        label: isUpcomingReading(reading)
-          ? "Join or register"
-          : "Session participation link",
+        label: "Join or register",
         href: reading.data.registrationUrl,
       }
     : undefined;

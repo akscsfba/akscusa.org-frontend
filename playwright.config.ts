@@ -7,7 +7,7 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
-  workers: 1,
+  workers: 2,
   timeout: 30_000,
   reporter: process.env.CI ? "github" : "list",
   use: {
@@ -19,8 +19,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
+    // Start both engines, then let Chromium use the free slot when Firefox finishes.
+    { name: "firefox", workers: 1, use: { browserName: "firefox" } },
     { name: "chromium", use: { browserName: "chromium" } },
-    { name: "firefox", use: { browserName: "firefox" } },
   ],
   webServer: {
     command: "wrangler pages dev dist --ip 127.0.0.1 --port 8791",

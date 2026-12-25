@@ -18,8 +18,6 @@ _“The struggle and liberation of one oppressed group are tightly coupled with 
 
 ## We cordially invite all the progressive people like you to come and join hands together for Ambedkar King Study Circle Annual Conference 2019
 
-[![register-now-button-transparent](/media/conferences/aksc-2nd-annual-conference-2019/register-now-button-transparent.png)](https://tinyurl.com/AKSC-Conf2019)
-
 ### Saturday, Sep 7, 2019 9:00 AM to 6:00 PM
 
 “Odd Fellows Cupertino 70”\
@@ -130,15 +128,8 @@ Works with racial justice organizers to fight against Islamophobia. Ms. Basrai i
 
 ( Kids between age 4 and 11 will be provided childcare)
 
-**Reserve seat for you and/or for your group**
-
-[![register-now-button-transparent](/media/conferences/aksc-2nd-annual-conference-2019/register-now-button-transparent.png)](https://tinyurl.com/AKSC-Conf2019)
-
 ---
 
-![QR-Conf2019](/media/conferences/aksc-2nd-annual-conference-2019/qr-conf2019-1.png)
-
-Register: **[https://tinyurl.com/AKSC-Conf2019](https://tinyurl.com/AKSC-Conf2019)**\
 Go to top: **[AKSC Annual Conference 2019](/conferences/aksc-2nd-annual-conference-2019/)**
 
 ---
@@ -171,8 +162,6 @@ Conference
 
  2019, Cupertino, CA
 
-**[REGISTER for 2019 AKSC CONFERENCE](https://akscsfba.wixsite.com/website/events/aksc-annual-conference-2019)**
-
 Thank you for all your overwhelming support for Ambedkar King Study Circle’s (AKSC) activities and programs for the past three years. A happy society is possible only by abolishing all forms of exploitation. The people who want to live in such a society have to involve themselves directly in building that society rather than living in a society whose rules, norms and standards are set by the top 1% of the wealthiest. Involving people in the process of building the society they want to live in is the foundation of democracy.
 
 The people face a great challenge to build such a democratic society from the right-wing forces across the world. AKSC‘s 2018 conference invitation correctly pointed out that the RSS/BJP ‘will adopt more divisive tactics and new strategies to divide the people’ to score a victory in 2019 Indian parliamentary elections since they suffered a defeat in by-elections held between 2014 and 2018 in which they were NOT able to gain a single seat. The RSS/BJP won comfortably than they themselves expected in the Indian general election held in April-May 2019.
@@ -181,15 +170,13 @@ In India, [the top 1% holds 51.53% and the top 10% holds 77.4% of the total weal
 
 In the USA, more and more people are attracted to the idea of socialism. Socialism carried ‘stigma’ in the past. In June 2019, Guardian has reported that [40% of Americans want to live in a socialist society of which 55% of women prefer socialism](https://www.theguardian.com/us-news/2019/jun/10/america-socialism-capitalism-poll-axios). Significantly more young people prefer socialism. The Harris Poll released in March 2019 revealed that [49.6 percent of millennials (born between 1981 and 1996, ages between 23 and 38 in 2019) prefer living in a socialist country](https://www.dailysignal.com/2019/03/11/half-of-young-americans-want-to-live-in-a-socialist-country).
 
-AKSC holds the 2019 annual conference in this backdrop. Please [REGISTER](https://akscsfba.wixsite.com/website/events/aksc-annual-conference-2019) to educate ourselves through speeches and discussions to formulate the correct strategies and tactics to build a society that we want to live happily. Let’s uphold the principle of participatory democracy.
+AKSC holds the 2019 annual conference in this backdrop to educate ourselves through speeches and discussions to formulate the correct strategies and tactics to build a society that we want to live happily. Let’s uphold the principle of participatory democracy.
 
 Saturday, Sep 07, 2019
 
 9.00 AM to 6.00 PM
 
 “Odd Fellows Cupertino 70” 20589 Homestead Road, Cupertino, CA, USA.
-
-[REGISTER for 2019 AKSC CONFERENCE](https://akscsfba.wixsite.com/website/events/aksc-annual-conference-2019)
 
 ---
 

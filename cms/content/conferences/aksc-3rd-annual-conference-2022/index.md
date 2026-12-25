@@ -6,7 +6,6 @@ format: "in-person"
 location: "Cupertino, California"
 theme: "Hindutva and Brahminism"
 summary: "The third annual conference took Hindutva and Brahminism as its theme, with speakers on debrahminization, caste and workplace hostility, and the manufacture of anti-Muslim hysteria."
-registrationUrl: "http://bit.ly/aksc2022"
 topics:
   - "hindutva"
   - "caste-discrimination"
@@ -17,8 +16,6 @@ draft: false
 ---
 
 August 27th, Saturday, Cupertino, CA
-
-**[Register of AKSC Conference](http://bit.ly/aksc2022)**
 
 > _Our destiny is largely in our own hands … If we succeed in the race of life, it must be by our own energies, and our own exertions. Others may clear the road, but we must go forward, or be left behind in the race of life._
 >
@@ -59,8 +56,6 @@ When: Saturday, 27th August 2022
 Time: 10.00 AM – 6.00 PM PDT
 
 Where: 20589 Homestead Road, Cupertino, CA 95014
-
-RSVP today at [Register of AKSC Conference](/conferences/aksc-3rd-annual-conference-2022/)
 
 ---
 

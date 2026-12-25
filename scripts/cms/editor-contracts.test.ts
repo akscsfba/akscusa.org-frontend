@@ -41,8 +41,25 @@ import {
   uploadCollision,
 } from "./editor-fixtures";
 
+it.each(["programs", "conferences"])(
+  "links %s to an optional registration rather than inline settings",
+  (collection) => {
+    expect(fieldNamed(collection, "registration")).toMatchObject({
+      widget: "relation",
+      collection: "registrations",
+      value_field: "{{slug}}",
+      required: false,
+    });
+    expect(
+      collectionNamed(collection).fields?.filter(({ name }) =>
+        name.startsWith("registration"),
+      ),
+    ).toHaveLength(1);
+  },
+);
+
 it("rejects reserved registration field IDs in the editor as well as the build", () => {
-  const field = fieldNamed("programs", "registrationQuestions.key");
+  const field = fieldNamed("registrations", "registrationQuestions.key");
   const pattern = new RegExp(field.pattern?.[0] ?? "");
   for (const key of [
     "request_id",
@@ -65,7 +82,7 @@ it("rejects reserved registration field IDs in the editor as well as the build",
 describe("Pacific times and calendar-only controls", () => {
   const timedFields = [
     ["book-readings", "date"],
-    ["programs", "registrationClosesAt"],
+    ["registrations", "registrationClosesAt"],
   ];
   it.each(timedFields)(
     "uses Pacific input and UTC output for %s.%s",
@@ -573,6 +590,7 @@ describe("rendered site preview destinations", () => {
     conferences: "/conferences/{{slug}}/",
     speakers: "/conferences/",
     programs: "/programs/{{slug}}/",
+    registrations: "/programs/",
     books: "/books/{{slug}}/",
     authors: "/authors/{{slug}}/",
     "book-readings": "/book-readings/{{slug}}/",

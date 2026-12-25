@@ -109,7 +109,7 @@ export const conferences = defineCollection({
     location: optionalCmsField(z.string()),
     format: z.enum(conferenceFormatIds),
     theme: optionalCmsField(z.string()),
-    registrationUrl: optionalUrl,
+    registration: optionalCmsField(cmsSlug),
     speakers: slugReferences(
       "speaker",
       "A conference cannot list the same speaker twice.",
@@ -147,14 +147,14 @@ export const programs = defineCollection({
     pattern: "**/*.md",
     generateId: cmsEntryId,
   }),
-  schema: registrationSettings.safeExtend({
+  schema: z.object({
     ...editorialBase,
     heroImage: optionalCmsField(localImageSchema("programs")),
     kind: z.enum(programKindIds),
     status: z.enum(programStatusIds),
     /** Time or range as published, retained separately from the calendar day. */
     schedule: optionalCmsField(z.string()),
-    registrationNote: optionalCmsField(z.string()),
+    registration: optionalCmsField(cmsSlug),
     location: optionalCmsField(z.string()),
     /**
      * Every organisation that convened the program, as its flyer credits them.
@@ -166,4 +166,13 @@ export const programs = defineCollection({
     posters: posterListSchema("programs"),
     resources: optionalCmsList(z.array(linkSchema).default([])),
   }),
+});
+
+export const registrations = defineCollection({
+  loader: glob({
+    base: "./cms/content/registrations",
+    pattern: "**/*.md",
+    generateId: cmsEntryId,
+  }),
+  schema: registrationSettings,
 });

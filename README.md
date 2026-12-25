@@ -268,6 +268,7 @@ the fields its own kind of entry needs.
 | `interventions` | `cms/content/interventions`  | `/interventions`  | `kind`, `status`, `concludedDate`, `outcome`, `resources` |
 | `conferences`   | `cms/content/conferences`    | `/conferences`    | `edition`, `location`, `format`, speaker references       |
 | `programs`      | `cms/content/programs`       | `/programs`       | `kind`, `status`, `schedule`, `location`, `posters`       |
+| `registrations` | `cms/content/registrations`  | Linked event only | External URL or AKSC deadline, questions and note         |
 | `bookReadings`  | `cms/content/book-readings`  | `/book-readings`  | `location`, `book`, `participants`, `registrationUrl`     |
 
 Vocabularies come from one of two places, depending on whether the site's code
@@ -550,6 +551,13 @@ them would fail every pull request the CMS opens.
 | `npm run deploy:pages`   | Deploy `dist` with the Pages command                                    |
 | `npm run validate`       | Run all checks, build, Pages/link verification, and browser regressions |
 
+`npm run validate` reports each stage's elapsed time in the terminal and
+the GitHub Actions job summary. It stops at the first failure. Chromium and
+Firefox share two workers. Chromium can use both once Firefox finishes.
+The sitemap suite runs layout and accessibility checks on the same
+page load when their route and viewport match. To compare against a
+serial run, use `npm run test:browser -- --workers=1` on the same build.
+
 The browser suite runs against a local Wrangler Pages server and needs a build
 in `dist/`. Install its browser engines once after installing dependencies:
 
@@ -824,11 +832,13 @@ only after checking their references, in the same reviewed change where needed.
 Start with the **[Programs guide](docs/programs.md)** for a complete event
 example, the publishing checklist and the registration architecture.
 
-Registration is optional for each scheduled program.
-Leave the URL and deadline empty for no registration. Set `registrationUrl`
+Leave **Registration** blank on a program or conference for no registration.
+Otherwise create an entry in **Registrations** and select it on the event.
+In the registration entry, set `registrationUrl`
 for an external form, or set `registrationClosesAt` in Pacific time and add
 **Registration questions** for an AKSC form. Keep the slug stable once
-registration opens: it identifies the event.
+registration opens: the event slug identifies the attendee list by default.
+Only published, linked forms are served. Never store responses in Sveltia.
 
 Each event defines its own questions, order and required fields. No fields
 are added automatically. Give each question a unique label and a permanent
@@ -882,10 +892,11 @@ and the page tells the visitor to keep the event details. Requests without
 email receive only the on-page acknowledgement.
 
 `/program-registration.json` contains the current questions, paths and deadlines
-for published programs. The Pages Function validates answers by permanent
+for published events. The Pages Function validates answers by permanent
 field ID, not by position, before writing to `REGISTRATIONS_DB`.
 
-Programs use `registrations_<slug>` by default. To avoid a collision
+Programs use `registrations_<slug>` and conferences use
+`registrations_conference~<slug>` by default. To avoid a collision
 before opening registration, set **Registration
 table suffix** (`registrationTableSuffix`) instead of changing the URL or
 creating a database. Use that suffix in place of the slug for exports.
