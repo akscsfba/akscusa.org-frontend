@@ -1,5 +1,9 @@
 import { z } from "astro/zod";
-import { githubUser, type Organizer } from "./organizer-auth";
+import {
+  lookupAccount,
+  type Organizer,
+  type OrganizerEnv,
+} from "./organizer-auth";
 import { json } from "./workspace-session";
 
 export async function members(db: D1Database) {
@@ -37,7 +41,7 @@ const action = z.discriminatedUnion("action", [
 ]);
 
 export async function changeAccess(
-  db: D1Database,
+  env: OrganizerEnv,
   admin: Organizer,
   loadEvents: () => Promise<ReadonlyMap<string, unknown>>,
   input: unknown,
@@ -49,8 +53,10 @@ export async function changeAccess(
       400,
     );
   const data = parsed.data;
+  const db = env.REGISTRATIONS_DB;
   if (data.action === "lookup") {
-    const account = await githubUser(data.login);
+    const account = await lookupAccount(data.login, env);
+    if (account instanceof Response) return account;
     return account
       ? json(account)
       : json({ error: "No GitHub user found with that name." }, 404);
@@ -87,7 +93,8 @@ export async function changeAccess(
       },
       400,
     );
-  const account = await githubUser(data.login);
+  const account = await lookupAccount(data.login, env);
+  if (account instanceof Response) return account;
   if (!account || account.id !== data.id)
     return json(
       { error: "GitHub account changed. Look up the username again." },
