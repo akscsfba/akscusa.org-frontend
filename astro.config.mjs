@@ -116,7 +116,8 @@ export default defineConfig({
   publicDir: "./cms/public",
   integrations: [
     sitemap({
-      filter: (page) => !new URL(page).pathname.startsWith("/admin/"),
+      filter: (page) =>
+        !/^\/(admin|registrations)\//.test(new URL(page).pathname),
     }),
     cmsBackendRepo(),
     contentMedia(),
