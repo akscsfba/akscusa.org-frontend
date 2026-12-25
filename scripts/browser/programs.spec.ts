@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import type { PublishedForm } from "~/features/registration/manifest";
 import { formatPacificTime } from "~/lib/dates";
 import { accessibilityFailures, expect, test, visit } from "./fixtures";
+import { pagesURL } from "./servers";
 
 const answers = {
   name: "Example Reader",
@@ -192,15 +193,17 @@ test("an open event page removes signup at the deadline without a reload", async
 
 test("an event without signup has no form and rejects direct requests", async ({
   page,
-  baseURL,
 }) => {
   const program = "periyar-147th-birth-anniversary-celebration";
   await visit(page, `/programs/${program}/`);
   await expect(page.locator("#program-registration")).toHaveCount(0);
-  const result = await page.request.post("/api/program-registration", {
-    headers: { Origin: new URL(page.url(), baseURL).origin },
-    form: { program, ...answers },
-  });
+  const result = await page.request.post(
+    `${pagesURL}/api/program-registration`,
+    {
+      headers: { Origin: pagesURL },
+      form: { program, ...answers },
+    },
+  );
   expect(result.status()).toBe(410);
 });
 

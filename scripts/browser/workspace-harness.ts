@@ -17,6 +17,8 @@ async function staticResponse(route: Route, baseURL: string) {
   return route.fulfill({
     response: await route.fetch({
       url: `${baseURL}${url.pathname}${url.search}`,
+      // Firefox forwards cms.example even though the asset comes from localhost.
+      headers: { host: new URL(baseURL).host },
     }),
   });
 }

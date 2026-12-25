@@ -558,8 +558,10 @@ The sitemap suite runs layout and accessibility checks on the same
 page load when their route and viewport match. To compare against a
 serial run, use `npm run test:browser -- --workers=1` on the same build.
 
-The browser suite runs against a local Wrangler Pages server and needs a build
-in `dist/`. Install its browser engines once after installing dependencies:
+The browser suite uses Astro preview for static pages and Wrangler Pages for
+redirects and Functions. Both serve the same `dist/` build. `verify:pages`
+also checks the entire sitemap through Wrangler before the browser suite runs.
+Install the browser engines once after installing dependencies:
 
 ```sh
 npx playwright install chromium firefox
