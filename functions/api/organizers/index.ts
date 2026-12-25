@@ -13,7 +13,7 @@ export const onRequestPost = organizerRoute(
   "POST",
   async ({ request, env }, user) =>
     changeAccess(
-      env.REGISTRATIONS_DB,
+      env,
       user,
       () => eventCatalog(request, env, user),
       await request.json().catch(() => null),

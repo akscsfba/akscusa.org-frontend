@@ -63,8 +63,12 @@ beforeEach(() => {
       expect(options.redirect).toBe("manual");
       if (url === "https://github.com/login/oauth/access_token")
         return Response.json({ access_token: "synthetic" });
-      if (url === "https://api.github.com/user") return Response.json(user);
+      if (url === "https://api.github.com/user") {
+        expect(options.headers.Authorization).toBe("Bearer synthetic");
+        return Response.json(user);
+      }
       expect(url).toBe("https://api.github.com/users/second");
+      expect(options.headers.Authorization).toBe(`Basic ${btoa("test:test")}`);
       return Response.json({ id: 2, login: "second", type: "User" });
     }),
   );
@@ -231,6 +235,31 @@ it("limits access to assigned events, even after closing, and invalidates revoke
   expect((await call(dashboard, organizer)).status).toBe(401);
   await call(logout, admin, {});
   expect((await call(dashboard, admin)).status).toBe(401);
+});
+
+it("authenticates Find account with the app and reports GitHub errors separately", async () => {
+  const admin = await login();
+  const lookup = () =>
+    call(access, admin, { action: "lookup", login: "second" });
+  expect(await (await lookup()).json()).toMatchObject({
+    id: 2,
+    login: "second",
+  });
+  fetch.mockResolvedValueOnce(
+    new Response(null, {
+      status: 403,
+      headers: { "x-ratelimit-remaining": "0" },
+    }),
+  );
+  expect((await lookup()).status).toBe(429);
+  fetch.mockResolvedValueOnce(new Response(null, { status: 404 }));
+  expect((await lookup()).status).toBe(404);
+  fetch.mockResolvedValueOnce(
+    new Response("upstream details", { status: 502 }),
+  );
+  const failed = await lookup();
+  expect(failed.status).toBe(502);
+  expect(await failed.text()).not.toContain("upstream details");
 });
 
 async function revision(admin) {

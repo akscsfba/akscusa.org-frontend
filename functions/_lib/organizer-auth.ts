@@ -1,7 +1,7 @@
 import { z } from "astro/zod";
 import { encode } from "./base64url";
 import type { GitHubOAuthEnv } from "./github-oauth";
-import { cookieValue, privateHeaders } from "./workspace-session";
+import { cookieValue, json, privateHeaders } from "./workspace-session";
 
 export interface OrganizerEnv extends GitHubOAuthEnv {
   REGISTRATIONS_DB: D1Database;
@@ -44,24 +44,60 @@ const account = z.object({
   type: z.literal("User"),
 });
 
-export async function githubUser(login: string, token?: string) {
-  const response = await fetch(
-    token
-      ? "https://api.github.com/user"
-      : `https://api.github.com/users/${encodeURIComponent(login)}`,
-    {
-      redirect: "manual",
-      headers: {
-        "User-Agent": "AKSC-organizers",
-        Accept: "application/vnd.github+json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+async function githubUser(path: string, authorization: string) {
+  const response = await fetch(`https://api.github.com/${path}`, {
+    redirect: "manual",
+    headers: {
+      "User-Agent": "AKSC-organizers",
+      Accept: "application/vnd.github+json",
+      Authorization: authorization,
     },
-  );
+  }).catch(() => null);
+  if (!response)
+    return json({ error: "Could not reach GitHub. Try again shortly." }, 502);
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error("GitHub unavailable");
-  const result = account.safeParse(await response.json());
-  return result.success ? result.data : null;
+  if (
+    response.status === 429 ||
+    (response.status === 403 &&
+      (response.headers.get("x-ratelimit-remaining") === "0" ||
+        response.headers.has("retry-after")))
+  )
+    return json(
+      {
+        error:
+          "GitHub has temporarily limited account lookups. Try again later.",
+      },
+      429,
+    );
+  if (!response.ok)
+    return json(
+      {
+        error:
+          "GitHub rejected the account lookup. Try again or contact a site administrator.",
+      },
+      502,
+    );
+  const result = account.safeParse(await response.json().catch(() => null));
+  return result.success
+    ? result.data
+    : json(
+        {
+          error:
+            "GitHub did not return a personal account. Check the username.",
+        },
+        422,
+      );
+}
+
+export function lookupAccount(login: string, env: GitHubOAuthEnv) {
+  const { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET } = env;
+  if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET)
+    return json({ error: "GitHub account lookup is not configured." }, 503);
+  // Use the app's public-data quota instead of the shared Cloudflare IP quota.
+  return githubUser(
+    `users/${encodeURIComponent(login)}`,
+    `Basic ${btoa(`${GITHUB_CLIENT_ID}:${GITHUB_CLIENT_SECRET}`)}`,
+  );
 }
 
 export async function signIn(
@@ -113,8 +149,8 @@ export async function signIn(
     const { access_token } = z
       .object({ access_token: z.string().min(1) })
       .parse(await response.json());
-    const user = await githubUser("", access_token);
-    if (!user) return failed();
+    const user = await githubUser("user", `Bearer ${access_token}`);
+    if (!user || user instanceof Response) return failed();
     const db = env.REGISTRATIONS_DB;
     const session = random();
     const [, , created] = await db.batch([
