@@ -268,6 +268,7 @@ export async function handleGitHubCallback(
   try {
     response = await fetch("https://github.com/login/oauth/access_token", {
       method: "POST",
+      redirect: "manual",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",

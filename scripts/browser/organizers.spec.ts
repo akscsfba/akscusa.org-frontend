@@ -36,11 +36,13 @@ test("Pages refuses organizer requests outside the canonical domain", async ({
     expect(response.status(), path).toBe(403);
     expect(response.headers()["cache-control"]).toContain("no-store");
   }
-  for (const action of ["login", "callback"]) {
-    const response = await request.get(
-      `${pagesURL}/api/auth/github/${action}`,
-      { maxRedirects: 0 },
-    );
+  for (const path of [
+    "/api/auth/github/login",
+    "/callback?state=organizer.test",
+  ]) {
+    const response = await request.get(`${pagesURL}${path}`, {
+      maxRedirects: 0,
+    });
     expect(response.status()).toBe(303);
     expect(response.headers().location).toBe("/registrations/");
   }
