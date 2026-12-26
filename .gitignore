@@ -6,6 +6,8 @@ worker-configuration.d.ts
 
 # dependencies
 node_modules/
+.agents/
+skills-lock.json
 
 # logs
 npm-debug.log*
