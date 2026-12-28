@@ -102,9 +102,24 @@ const exploreLinks = [
 
   <div class="border-t border-white/12">
     <Container
-      class="flex flex-col gap-2 py-6 text-[0.8125rem] text-white/50 sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-2 py-6 text-[0.8125rem] text-white/70 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
     >
       <p>&copy; {new Date().getFullYear()} AKSC USA</p>
+      <nav
+        aria-label="Site policies"
+        class="flex flex-wrap gap-x-5 font-display font-medium"
+      >
+        <a
+          href="/privacy/"
+          class="inline-flex min-h-11 items-center hover:text-white"
+          ><span class="link-underline">Privacy Policy</span></a
+        >
+        <a
+          href="/terms/"
+          class="inline-flex min-h-11 items-center hover:text-white"
+          ><span class="link-underline">Terms of Service</span></a
+        >
+      </nav>
       <p
         class="font-display font-semibold tracking-label text-accent-300/90 uppercase"
       >

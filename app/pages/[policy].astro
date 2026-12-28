@@ -1,0 +1,34 @@
+---
+import { render } from "astro:content";
+import Container from "~/components/ui/Container.astro";
+import PageMasthead from "~/components/ui/PageMasthead.astro";
+import ProseContent from "~/features/editorial/components/ProseContent.astro";
+import { loadPage } from "~/features/page-copy/queries/entries";
+import SiteLayout from "~/layouts/SiteLayout.astro";
+import { formatDate } from "~/lib/dates";
+
+export function getStaticPaths() {
+  return ["privacy", "terms"].map((policy) => ({ params: { policy } }));
+}
+
+const page = await loadPage(Astro.params.policy);
+if (page.data.pageType !== "policy")
+  throw new Error(`Invalid policy: ${page.id}`);
+const { title, description, updated } = page.data;
+const { Content } = await render(page);
+---
+
+<SiteLayout {title} {description}>
+  <article>
+    <PageMasthead
+      eyebrow="AKSC USA"
+      {title}
+      meta={`Last updated ${formatDate(updated)}`}
+    />
+    <Container size="narrow" class="py-12 sm:py-16">
+      <ProseContent>
+        <Content />
+      </ProseContent>
+    </Container>
+  </article>
+</SiteLayout>
