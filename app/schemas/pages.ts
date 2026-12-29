@@ -323,6 +323,13 @@ const magazinePageSchema = z.object({
   viewerTitle: z.string(),
 });
 
+const policyPageSchema = z.object({
+  pageType: z.literal("policy"),
+  title: z.string(),
+  description: z.string(),
+  updated: z.coerce.date(),
+});
+
 export const pages = defineCollection({
   loader: glob({
     base: "./app/content/pages",
@@ -343,5 +350,6 @@ export const pages = defineCollection({
     antiCasteToolkitPageSchema,
     whoSaidWhatPageSchema,
     magazinePageSchema,
+    policyPageSchema,
   ]),
 });
