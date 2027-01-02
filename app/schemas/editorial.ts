@@ -76,10 +76,7 @@ export const pressReleases = defineCollection({
   }),
 });
 
-// The monthly newsletter AKSC sends to its mailing list, published here as
-// well so an issue has an address that outlasts the inbox it arrived in. An
-// issue is long-form Markdown like an article; its flyers are posters, shown
-// beside the issue's details as a program's are.
+// Monthly newsletter issues.
 export const newsletters = defineCollection({
   loader: glob({
     base: "./cms/content/newsletters",

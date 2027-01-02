@@ -1,7 +1,4 @@
-/**
- * Masthead copy for the Resources hub at `/resources/`: material AKSC makes
- * for readers to take away and use, rather than reports of its own work.
- */
+/** Heading copy for the Resources page. */
 export const resourcesPage = {
   eyebrow: "Educated and Educate",
   title: "Resources",

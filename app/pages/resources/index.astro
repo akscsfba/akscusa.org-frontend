@@ -15,11 +15,7 @@ const [comics, newsletters] = await Promise.all([
 const counted = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
-/*
- * What each resource is, keyed by the address the menu links to. The titles
- * and the order come from the menu itself, so the hub cannot list a resource
- * the menu leaves out or name it differently.
- */
+// Descriptions by link. Titles and order come from the menu.
 const about: Record<string, { description: string; meta?: string }> = {
   [editorialSections.newsletters.path]: {
     description: editorialSections.newsletters.description,
