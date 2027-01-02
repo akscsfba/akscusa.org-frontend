@@ -31,8 +31,7 @@ const about: Record<string, { description: string; meta?: string }> = {
       "“Beyond the Freeze Response”: illustrated scenarios for breaking the silence after a casteist comment, and what to say next time.",
   },
   "/magazine/": {
-    description:
-      "The AKSC 10th Year Magazine, to read online or download.",
+    description: "The AKSC 10th Year Magazine, to read online or download.",
   },
 };
 
@@ -44,7 +43,10 @@ const items = resourcesNavigation.children.map((child) => ({
 }));
 ---
 
-<SiteLayout title={resourcesPage.title} description={resourcesPage.description}>
+<SiteLayout
+  title={resourcesPage.title}
+  description={resourcesPage.description}
+>
   <SectionLanding
     eyebrow={resourcesPage.eyebrow}
     title={resourcesPage.title}
