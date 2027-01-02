@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+
+import EntryLayout from "~/features/editorial/components/EntryLayout.astro";
+import { loadEditorialEntries } from "~/features/editorial/queries/entries";
+import { newsletterDetails } from "~/features/editorial/presenters";
+import SiteLayout from "~/layouts/SiteLayout.astro";
+
+export const getStaticPaths = (async () => {
+  const issues = await loadEditorialEntries("newsletters");
+  return issues.map((issue) => ({
+    params: { slug: issue.id },
+    props: { issue },
+  }));
+}) satisfies GetStaticPaths;
+
+const { issue } = Astro.props;
+const { Content } = await render(issue);
+---
+
+<SiteLayout title={issue.data.title} description={issue.data.summary}>
+  <EntryLayout
+    section="newsletters"
+    title={issue.data.title}
+    summary={issue.data.summary}
+    badge={{ label: "Newsletter" }}
+    details={newsletterDetails(issue)}
+    topics={issue.data.topics}
+    heroImage={issue.data.heroImage}
+    posters={issue.data.posters}
+    sourceUrl={issue.data.sourceUrl}
+  >
+    <Content />
+  </EntryLayout>
+</SiteLayout>

@@ -1,0 +1,56 @@
+---
+import EditorialIndex from "~/features/editorial/components/EditorialIndex.astro";
+import EntryCard from "~/features/editorial/components/EntryCard.astro";
+import EntryLead from "~/features/editorial/components/EntryLead.astro";
+import { editorialSections, entryHref } from "~/features/editorial/sections";
+import {
+  loadEditorialEntries,
+  splitLeadEntry,
+} from "~/features/editorial/queries/entries";
+import { formatDate } from "~/lib/dates";
+import SiteLayout from "~/layouts/SiteLayout.astro";
+
+const section = editorialSections.newsletters;
+const issues = await loadEditorialEntries("newsletters");
+const { lead, rest } = splitLeadEntry(issues);
+---
+
+<SiteLayout title={section.title} description={section.description}>
+  <EditorialIndex
+    eyebrow={section.eyebrow}
+    title={section.title}
+    description={section.description}
+    count={`${issues.length} ${issues.length === 1 ? "issue" : "issues"}`}
+    empty={section.empty}
+    isEmpty={issues.length === 0}
+    itemCount={rest.length}
+    listLabel="Earlier issues"
+  >
+    {
+      lead && (
+        <EntryLead
+          slot="lead"
+          label="Latest issue"
+          href={entryHref("newsletters", lead.id)}
+          title={lead.data.title}
+          summary={lead.data.summary}
+          eyebrow={formatDate(lead.data.date)}
+          topics={lead.data.topics}
+        />
+      )
+    }
+    {
+      rest.map((issue) => (
+        <li>
+          <EntryCard
+            href={entryHref("newsletters", issue.id)}
+            title={issue.data.title}
+            summary={issue.data.summary}
+            eyebrow={formatDate(issue.data.date)}
+            topics={issue.data.topics}
+          />
+        </li>
+      ))
+    }
+  </EditorialIndex>
+</SiteLayout>

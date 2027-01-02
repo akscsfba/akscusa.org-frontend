@@ -76,6 +76,24 @@ export const pressReleases = defineCollection({
   }),
 });
 
+// The monthly newsletter AKSC sends to its mailing list, published here as
+// well so an issue has an address that outlasts the inbox it arrived in. An
+// issue is long-form Markdown like an article; its flyers are posters, shown
+// beside the issue's details as a program's are.
+export const newsletters = defineCollection({
+  loader: glob({
+    base: "./cms/content/newsletters",
+    pattern: "**/*.md",
+    generateId: cmsEntryId,
+  }),
+  schema: z.object({
+    ...editorialBase,
+    /** The month the issue covers, for example "December 2026". */
+    issue: z.string().min(1),
+    posters: posterListSchema("newsletters"),
+  }),
+});
+
 export const interventions = defineCollection({
   loader: glob({
     base: "./cms/content/interventions",

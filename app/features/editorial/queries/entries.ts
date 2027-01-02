@@ -22,7 +22,7 @@ export const loadEditorialEntries = <C extends EditorialCollection>(
  *
  * The generic is the entry type rather than the collection name. TypeScript
  * cannot infer `C` back out of `CollectionEntry<C>`, so a signature written
- * over the collection silently widens every entry to the union of all six and
+ * over the collection silently widens every entry to the union of all seven and
  * a press release then fails to type as a press release at the call site.
  */
 export function splitLeadEntry<E extends EditorialEntry>(

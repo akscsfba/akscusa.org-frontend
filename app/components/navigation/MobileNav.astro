@@ -1,9 +1,5 @@
 ---
-import {
-  joinNavigation,
-  primaryNavigation,
-  secondaryNavigation,
-} from "~/config/navigation";
+import { joinNavigation, primaryNavigation } from "~/config/navigation";
 import { socialLinks } from "~/config/social";
 import { isNavigationGroup } from "~/lib/navigation";
 import NavLink from "./NavLink.astro";
@@ -61,7 +57,7 @@ const { currentPath } = Astro.props;
       <nav aria-label="Mobile navigation">
         <ul class="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
           {
-            [...primaryNavigation, ...secondaryNavigation].map((item) =>
+            primaryNavigation.map((item) =>
               isNavigationGroup(item) ? (
                 <li class="flex flex-col">
                   <NavLink

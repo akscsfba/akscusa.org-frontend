@@ -73,6 +73,33 @@ export const organizationNavigation = {
   ],
 } as const satisfies NavigationGroup;
 
+/**
+ * Material made for readers to take away and use: comics to read aloud in a
+ * classroom or at a dinner table, the toolkit for what to say next time, the
+ * newsletters that carry the circle's news and analysis each month, and the
+ * tenth-year magazine. It has a hub of its own at `/resources/` so that the
+ * group lands somewhere when followed from the footer or a keyboard.
+ */
+export const resourcesNavigation = {
+  label: "Resources",
+  href: "/resources",
+  children: [
+    sectionLink("newsletters"),
+    {
+      label: "Comics",
+      href: "/comics",
+    },
+    {
+      label: "Anti-caste Toolkit",
+      href: "/anti-caste-toolkit",
+    },
+    {
+      label: "Magazine",
+      href: magazinePath,
+    },
+  ],
+} as const satisfies NavigationGroup;
+
 export const primaryNavigation = [
   actionsNavigation,
   {
@@ -81,10 +108,7 @@ export const primaryNavigation = [
   },
   sectionLink("articles"),
   sectionLink("bookReadings"),
-  {
-    label: "Comics",
-    href: "/comics",
-  },
+  resourcesNavigation,
   organizationNavigation,
 ] as const satisfies readonly NavigationNode[];
 
@@ -116,25 +140,3 @@ export const helplineNavigation = {
   label: "Anti-Caste Helpline",
   href: "/helpline",
 } as const satisfies NavigationItem;
-
-/**
- * Pages that belong in the footer rather than the header. These are pages a
- * reader looks for deliberately rather than browses. The toolkit is reached
- * from the comics and from the testimonies as well, because both readers
- * arrive at it wanting the same thing: something to say next time.
- *
- * General Body, Donate, and Contact were here until they became children of
- * Organization. The footer flattens the tree, so all three are still one link
- * from the bottom of every page; listing them twice would only make the
- * footer's own column disagree with itself about where they live.
- */
-export const secondaryNavigation = [
-  {
-    label: "Magazine",
-    href: magazinePath,
-  },
-  {
-    label: "Anti-caste Toolkit",
-    href: "/anti-caste-toolkit",
-  },
-] as const satisfies readonly NavigationItem[];
