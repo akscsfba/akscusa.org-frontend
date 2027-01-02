@@ -713,6 +713,7 @@ collections:
     create: true
     slug: "{{slug}}"
     preview_path: /newsletters/{{slug}}/
+    thumbnail: posters.*.src
     sortable_fields: [date, title]
     view_filters:
       - { label: Drafts, field: draft, pattern: true }
