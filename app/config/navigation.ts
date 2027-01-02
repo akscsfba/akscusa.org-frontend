@@ -1,6 +1,6 @@
 import { actionCollections } from "~/features/actions/sections";
 import { editorialSections } from "~/features/editorial/sections";
-import { magazinePath } from "~/features/magazine/routes";
+import { magazineSlug } from "~/features/magazine/routes";
 import type {
   NavigationGroup,
   NavigationItem,
@@ -63,7 +63,7 @@ export const resourcesNavigation = {
     },
     {
       label: "Magazine",
-      href: magazinePath,
+      href: `/${magazineSlug}`,
     },
   ],
 } as const satisfies NavigationGroup;

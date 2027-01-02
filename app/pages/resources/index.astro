@@ -30,7 +30,7 @@ const about: Record<string, { description: string; meta?: string }> = {
     description:
       "“Beyond the Freeze Response”: illustrated scenarios for breaking the silence after a casteist comment, and what to say next time.",
   },
-  "/magazine/": {
+  "/magazine": {
     description: "The AKSC 10th Year Magazine, to read online or download.",
   },
 };
@@ -38,7 +38,7 @@ const about: Record<string, { description: string; meta?: string }> = {
 const items = resourcesNavigation.children.map((child) => ({
   title: child.label,
   description: about[child.href]?.description ?? "",
-  href: child.href.endsWith("/") ? child.href : `${child.href}/`,
+  href: `${child.href}/`,
   meta: about[child.href]?.meta,
 }));
 ---
