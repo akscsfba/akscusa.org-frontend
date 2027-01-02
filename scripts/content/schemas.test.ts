@@ -40,8 +40,8 @@ function referencedMedia(value: unknown): string[] {
 }
 
 describe("current CMS records and their static media", () => {
-  it("loads the schemas for all 15 CMS collections using entry IDs", () => {
-    expect(schemas.size).toBe(15);
+  it("loads the schemas for all 16 CMS collections using entry IDs", () => {
+    expect(schemas.size).toBe(16);
   });
 
   it.each([...schemas])(

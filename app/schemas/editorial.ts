@@ -76,6 +76,21 @@ export const pressReleases = defineCollection({
   }),
 });
 
+// Monthly newsletter issues.
+export const newsletters = defineCollection({
+  loader: glob({
+    base: "./cms/content/newsletters",
+    pattern: "**/*.md",
+    generateId: cmsEntryId,
+  }),
+  schema: z.object({
+    ...editorialBase,
+    /** The month the issue covers, for example "December 2026". */
+    issue: z.string().min(1),
+    posters: posterListSchema("newsletters"),
+  }),
+});
+
 export const interventions = defineCollection({
   loader: glob({
     base: "./cms/content/interventions",

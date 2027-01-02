@@ -701,6 +701,55 @@ collections:
       - *draft_field
       - { name: body, label: Details, widget: markdown }
 
+  - name: newsletters
+    label: Newsletters
+    label_singular: Newsletter
+    icon: mail
+    description: The monthly newsletter sent to the mailing list, newest first.
+    folder: cms/content/newsletters
+    path: "{{slug}}/index"
+    media_folder: /cms/content/newsletters/{{slug}}
+    public_folder: /media/newsletters/{{slug}}
+    create: true
+    slug: "{{slug}}"
+    preview_path: /newsletters/{{slug}}/
+    thumbnail: posters.*.src
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+    fields:
+      - name: title
+        label: Title
+        widget: string
+        hint: For example “Newsletter, December 2026”.
+      - name: issue
+        label: Issue
+        widget: string
+        hint: The month the issue covers, such as “December 2026”.
+      - { <<: *calendar_date, label: Date sent }
+      - name: summary
+        label: Summary
+        widget: text
+        hint: One or two sentences shown on the newsletters index.
+      - *topics_field
+      - name: posters
+        label: Posters and flyers
+        label_singular: Poster or flyer
+        widget: list
+        required: false
+        summary: "{{fields.caption}}"
+        fields: *poster_fields
+      - name: heroImage
+        label: Hero image
+        widget: object
+        required: false
+        collapsed: true
+        fields: *hero_image_fields
+      - *external_source
+      - { name: featured, label: Featured, widget: boolean, default: false }
+      - *draft_field
+      - { name: body, label: Newsletter, widget: markdown }
+
   - name: books
     label: Books
     label_singular: Book

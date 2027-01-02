@@ -251,6 +251,7 @@ const localImages = [
   { collection: "authors", field: "portrait.src", folder: "authors" },
   { collection: "programs", field: "posters.src", folder: "programs" },
   { collection: "programs", field: "heroImage.src", folder: "programs" },
+  { collection: "newsletters", field: "posters.src", folder: "newsletters" },
   {
     collection: "book-readings",
     field: "posters.src",
@@ -590,6 +591,7 @@ describe("rendered site preview destinations", () => {
     conferences: "/conferences/{{slug}}/",
     speakers: "/conferences/",
     programs: "/programs/{{slug}}/",
+    newsletters: "/newsletters/{{slug}}/",
     registrations: "/programs/",
     books: "/books/{{slug}}/",
     authors: "/authors/{{slug}}/",

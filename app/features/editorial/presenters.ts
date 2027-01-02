@@ -137,6 +137,17 @@ export function pressReleaseDetails(release: PressRelease): Detail[] {
   return details;
 }
 
+// --- Newsletters ----------------------------------------------------------
+
+type Newsletter = EditorialEntry<"newsletters">;
+
+export function newsletterDetails(newsletter: Newsletter): Detail[] {
+  return [
+    { term: "Issue", description: newsletter.data.issue },
+    { term: "Sent", description: formatDate(newsletter.data.date) },
+  ];
+}
+
 // --- Interventions --------------------------------------------------------
 
 type Intervention = EditorialEntry<"interventions">;

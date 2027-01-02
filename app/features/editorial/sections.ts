@@ -1,7 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 
 /**
- * The six collections that share the editorial base schema. They are listed,
+ * The seven collections that share the editorial base schema. They are listed,
  * sorted, and linked by the same code, so a change to one section's chrome
  * lands on all six.
  */
@@ -11,7 +11,8 @@ export type EditorialCollection =
   | "interventions"
   | "conferences"
   | "programs"
-  | "bookReadings";
+  | "bookReadings"
+  | "newsletters";
 
 export type EditorialEntry<
   C extends EditorialCollection = EditorialCollection,
@@ -82,6 +83,15 @@ export const editorialSections = {
     description:
       "AKSC reads together. Every few weeks the circle works through a book, a reading list, or an academic paper, and discusses it in the open.",
     empty: "No readings have been published yet.",
+  },
+  newsletters: {
+    path: "/newsletters",
+    label: "Newsletters",
+    eyebrow: "From the circle",
+    title: "Newsletters",
+    description:
+      "AKSC's monthly newsletter: announcements, the circle's analysis of the month's news, and the readings and events coming up.",
+    empty: "The first newsletter is being prepared. Please check back soon.",
   },
 } as const satisfies Record<EditorialCollection, SectionDefinition>;
 

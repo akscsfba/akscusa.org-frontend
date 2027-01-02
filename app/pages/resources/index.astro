@@ -1,0 +1,54 @@
+---
+import SectionLanding from "~/components/ui/SectionLanding.astro";
+import { resourcesNavigation } from "~/config/navigation";
+import { loadComics } from "~/features/comics/queries/comics";
+import { loadEditorialEntries } from "~/features/editorial/queries/entries";
+import { editorialSections } from "~/features/editorial/sections";
+import { resourcesPage } from "~/features/resources/sections";
+import SiteLayout from "~/layouts/SiteLayout.astro";
+
+const [comics, newsletters] = await Promise.all([
+  loadComics(),
+  loadEditorialEntries("newsletters"),
+]);
+
+const counted = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
+// Descriptions by link. Titles and order come from the menu.
+const about: Record<string, { description: string; meta?: string }> = {
+  [editorialSections.newsletters.path]: {
+    description: editorialSections.newsletters.description,
+    meta: counted(newsletters.length, "issue", "issues"),
+  },
+  "/comics": {
+    description:
+      "Illustrated comics on caste in the United States, drawn to start conversations. Every panel carries a transcript.",
+    meta: counted(comics.length, "comic", "comics"),
+  },
+  "/anti-caste-toolkit": {
+    description:
+      "“Beyond the Freeze Response”: illustrated scenarios for breaking the silence after a casteist comment, and what to say next time.",
+  },
+  "/magazine": {
+    description: "The AKSC 10th Year Magazine, to read online or download.",
+  },
+};
+
+const items = resourcesNavigation.children.map((child) => ({
+  title: child.label,
+  description: about[child.href]?.description ?? "",
+  href: `${child.href}/`,
+  meta: about[child.href]?.meta,
+}));
+---
+
+<SiteLayout title={resourcesPage.title} description={resourcesPage.description}>
+  <SectionLanding
+    eyebrow={resourcesPage.eyebrow}
+    title={resourcesPage.title}
+    description={resourcesPage.description}
+    items={items}
+    columns={4}
+  />
+</SiteLayout>
